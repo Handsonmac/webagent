@@ -119,7 +119,7 @@
     "pack:mac": "pnpm run build && electron-builder --mac",
     "pack:linux": "pnpm run build && electron-builder --linux"
   },
-  "version": "0.3.6",
+  "version": "0.3.7",
   "pnpm": {
     "onlyBuiltDependencies": [
       "electron",

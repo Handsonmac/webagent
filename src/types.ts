@@ -90,7 +90,7 @@ export interface LiteSettings {
   defaultRealBrowser: boolean;
   exclusiveMcpPath: string;
   skillsPath: string;
-  language: 'zh-CN' | 'en-US' | 'ja-JP' | 'de-DE';
+  language: 'system' | 'zh-CN' | 'en-US' | 'ja-JP' | 'de-DE';
   shortcuts: Record<ShortcutAction, string>;
 }
 
@@ -120,6 +120,7 @@ export interface BridgeStatus {
 
 export interface LiteSnapshot {
   version: string;
+  resolvedLanguage: 'zh' | 'en';
   providers: ProviderConfig[];
   accounts: AccountSlot[];
   activeProviderId: string;

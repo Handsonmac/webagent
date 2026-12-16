@@ -1,51 +1,54 @@
 # Nexbr
 
-Nexbr 是 WebAgent 的桌面版继任者：一个多开网页 AI 的桌面软件，内置 WebAgent 的全部能力。每个窗口/槽位相互独立（独立登录态），可以同时打开多个平台、多个账号。
+[简体中文](README.zh-CN.md)
 
-- **GPT / Gemini**：通过 MCP 接入本地工具
-- **DeepSeek、Google AI Studio、Kimi、通义千问、豆包、Z.ai、Duck.ai、Claude** 等网页 AI：通过 WebAgent 注入协议接入，AI 输出 `nexus` 代码块即可调用本地工具（执行命令、读写文件等），结果自动回填对话
-- 右侧 WebAgent 面板：提示词注入、自动执行、静默记忆、数据脱敏、安全润色、限流冷却、回填缓冲、连续调用上限（最高 100 轮）、每条消息协议提醒、执行日志面板
-- 自定义站点自动解析 favicon；快捷键任意焦点可用；黑白灰简约界面
+Nexbr is the desktop successor to the WebAgent browser extension: a multi-account web-AI desktop app with the full WebAgent capability set built in. Every window/slot is isolated (its own login state), so you can run many platforms and many accounts side by side.
 
-## 平台支持
+- **GPT / Gemini**: connect to local tools via MCP
+- **DeepSeek, Google AI Studio, Kimi, Qwen, Doubao, Z.ai, Duck.ai, Claude** and other web AIs: connect via the WebAgent injection protocol — the AI outputs a `nexus` code block to call local tools (run commands, read/write files, …) and results are refilled into the chat automatically
+- Right-side WebAgent panel: prompt injection, auto-execute, silent memory, data masking, safety polish, rate-limit cooldown, refill buffer, consecutive-call limit (up to 100 rounds), per-message protocol reminder, execution log panel
+- Custom sites auto-resolve their favicon; shortcuts work at any focus; minimalist black/white/gray UI
+- **Interface language**: follows your system locale by default (Chinese on zh locales, English everywhere else); switchable in Settings (System / 简体中文 / English). The injected protocol prompt and reminders follow the interface language too.
 
-| 系统 | 状态 | 说明 |
+## Platform support
+
+| OS | Status | Notes |
 |---|---|---|
-| Windows | ✅ 完整 | 真 Chrome 嵌入、全部功能 |
-| macOS | ⚠️ 可用 | GitHub Actions 打包 dmg/zip（x64 + arm64）；真 Chrome 为独立窗口降级（无嵌入）；**未签名**，首次打开需右键「打开」或在系统设置中允许 |
-| Linux | ⚠️ 可用 | GitHub Actions 打包 AppImage/deb；真 Chrome 为独立窗口降级（需系统装有 Chrome/Chromium/Edge） |
+| Windows | ✅ Full | Embedded real Chrome, all features |
+| macOS | ⚠️ Usable | GitHub Actions builds dmg/zip (x64 + arm64); real Chrome opens as a separate window (no embedding); **unsigned** — first launch needs right-click → Open, or allow it in System Settings |
+| Linux | ⚠️ Usable | GitHub Actions builds AppImage/deb; real Chrome opens as a separate window (needs Chrome/Chromium/Edge installed) |
 
-本地工具执行依赖本机运行的 Nexus 本地桥（`127.0.0.1:8787` / 桥端口 `47890`）。没有 Nexus 时，Nexbr 仍可作为多开浏览器使用，但工具调用无法执行。
+Local tool execution requires the Nexus local bridge running on your machine (`127.0.0.1:8787` / bridge port `47890`). Without Nexus, Nexbr still works as a multi-account browser, but tool calls cannot execute.
 
-## 安全默认
+## Safe defaults
 
-- **自动执行默认关闭**：AI 请求执行工具时先在右栏卡片待确认，点「执行」才运行。熟悉后再自行开启自动执行。
-- **数据脱敏默认开启**：回填结果中的 key/token/路径会被遮蔽。
-- 危险操作（删除/推送等）默认需要确认。
+- **Auto-execute is off by default**: when the AI requests a tool, a card waits for your confirmation in the right panel; click Run to execute. Turn auto-execute on once you are comfortable.
+- **Data masking is on by default**: keys/tokens/paths in refilled results are masked.
+- Dangerous actions (delete/push, etc.) require confirmation by default.
 
-## 下载
+## Download
 
-到 [Releases](../../releases) 下载对应系统的安装包。也可以在 Actions 页面手动触发构建下载 artifacts。
+Grab the installer for your OS from [Releases](../../releases). You can also trigger a build manually on the Actions page and download the artifacts.
 
-## 从源码构建
+## Build from source
 
-需要 Node 20+ 与 pnpm 9：
+Requires Node 20+ and pnpm 9:
 
 ```bash
 pnpm install
 pnpm run build
-pnpm run pack        # 当前系统打包
+pnpm run pack        # package for current OS
 pnpm run pack:win    # Windows
 pnpm run pack:mac    # macOS
 pnpm run pack:linux  # Linux
 ```
 
-三系统正式包由 GitHub Actions（`.github/workflows/build.yml`）在打 `v*` tag 时自动构建并发布到 Release，也可手动触发。
+Release builds for all three OSes are produced by GitHub Actions (`.github/workflows/build.yml`) whenever a `v*` tag is pushed, and can also be triggered manually.
 
-## 旧版浏览器扩展
+## Legacy browser extension
 
-原 WebAgent 浏览器扩展（2.0.7）已停止维护，代码封存在 tag `extension-v2.0.7` 与分支 `legacy-extension`，可从那里下载旧版。
+The original WebAgent browser extension (2.0.7) is no longer maintained. Its code is archived at tag `extension-v2.0.7` and branch `legacy-extension`.
 
-## 许可证
+## License
 
-GPL-3.0，见 [LICENSE](LICENSE)。
+GPL-3.0, see [LICENSE](LICENSE).

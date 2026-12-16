@@ -6,7 +6,7 @@ import { ADDABLE_PROVIDERS, DEFAULT_PROVIDERS, makeCustomProvider } from './prov
 import { startBridgeServer } from './bridgeServer';
 import { injectWebAgent, isWebAgentTarget } from './webagent';
 import { callNexusTool, nexusHealth, nexusListMemories, nexusUpsertMemory } from './nexusClient';
-import { NEXBR_INJECT_PROMPT } from './promptText';
+import { injectPromptFor } from './promptText';
 import { NativeChromeHost } from './chromeHost';
 import type {
   AccountSlot,
@@ -23,6 +23,26 @@ import type {
 import { DEFAULT_SHORTCUTS } from '../src/types';
 
 const VERSION = app.getVersion(); // single source: package.json, never hardcode
+
+// --- i18n: system locale by default (zh* -> Chinese, else English), Settings can override.
+export function resolvedLang(): 'zh' | 'en' {
+  let setting = 'system';
+  try { setting = state?.settings?.language || 'system'; } catch { /* state not loaded yet */ }
+  if (setting === 'zh-CN') return 'zh';
+  if (setting && setting !== 'system') return 'en';
+  const env = process.env.NEXBR_LANG || process.env.LC_ALL || process.env.LANG || '';
+  if (env) return /^zh/i.test(env) ? 'zh' : 'en';
+  try { return /^zh/i.test(app.getLocale() || '') ? 'zh' : 'en'; } catch { return 'en'; }
+}
+const MAIN_EN: Record<string, string> = {"主号": "Main", "备用号": "Backup", "未知平台": "Unknown platform", "源槽位不存在": "Source slot does not exist", "没有当前槽位": "No current slot", "提示词注入已关闭，去设置里开启": "Prompt injection is off; enable it in Settings", "真 Chrome 模式下无法注入，请切回内置浏览器": "Cannot inject in real-Chrome mode; switch back to the built-in browser", "协议已在本对话注入，未重复发送": "Protocol already injected in this chat; not sent again", "提示词已发送": "Prompt sent", "发送失败": "Send failed", "WebAgent 已开启": "WebAgent on", "WebAgent 已关闭（刷新网页后完全停用）": "WebAgent off (fully disabled after page reload)", "Nexbr 危险操作待确认": "Nexbr: dangerous action pending", "Nexbr 执行完成": "Nexbr: execution finished", "Nexbr 槽位崩溃": "Nexbr slot crashed", "已拒绝危险操作": "Dangerous action rejected", "确认超时已拒绝": "Confirmation timed out; rejected", "页面无响应": "Page not responding", "页面崩溃，正在自动重载": "Page crashed; auto-reloading", "默认模板": "Default template", "真 Chrome 嵌入失败：{0}": "Real Chrome embed failed: {0}", "未知原因": "unknown error", "账号 {0}": "Account {0}", "槽位": "Slot", "页面连续崩溃 {0} 次，已停止自动重载": "Page crashed {0} times in a row; auto-reload stopped", "{0}: repeated crashes, auto-reload stopped ({1})": "{0}: repeated crashes, auto-reload stopped ({1})", "页面崩溃({0})": "Page crashed ({0})", "加载失败({0} {1})": "Load failed ({0} {1})", "执行完成：{0}（{1}）": "Finished: {0} ({1})", "执行失败：{0}（{1}）": "Failed: {0} ({1})", "未找到输入框": "Input box not found", "填入后校验不到文本": "Text not verified after filling", "已填入但发送未确认（输入框未清空）": "Filled but send not confirmed (input not cleared)", "真 Chrome 已嵌入，Google 登录用这个": "Real Chrome embedded; use it for Google sign-in", "{0} 副本": "{0} copy", "自定义": "Custom", "提示词注入已关闭": "Prompt injection is off", "提示词注入失败（{0}）": "Prompt injection failed ({0})", "危险操作待确认：{0}": "Dangerous action pending: {0}", "已拒绝": "Rejected", "未命名模板": "Untitled template"};
+function mt(zh: string, ...args: unknown[]): string {
+  let out = resolvedLang() === 'en' ? (MAIN_EN[zh] ?? zh) : zh;
+  let i = 0;
+  out = out.replace(/\$\{[^}]*\}/g, () => String(args[i++] ?? ''));
+  out = out.replace(/\{(\d+)\}/g, (_m, n) => String(args[Number(n)] ?? ''));
+  return out;
+}
+
 
 // Google-login approach ported from Nex: strip Electron/app tokens from the
 // UA on every partition + popup so accounts.google.com does not reject the
@@ -68,7 +88,7 @@ const DEFAULT_TEMPLATE_ID = 'default';
 
 function sanitizeTemplates(list: unknown): PromptTemplate[] {
   const out: PromptTemplate[] = [
-    { id: DEFAULT_TEMPLATE_ID, name: '默认模板', content: NEXBR_INJECT_PROMPT, isDefault: true }
+    { id: DEFAULT_TEMPLATE_ID, name: mt('默认模板'), content: injectPromptFor('zh'), isDefault: true }
   ];
   if (Array.isArray(list)) {
     for (const t of list as any[]) {
@@ -76,7 +96,7 @@ function sanitizeTemplates(list: unknown): PromptTemplate[] {
       const id = String(t.id || '').trim();
       if (!id || id === DEFAULT_TEMPLATE_ID) continue;
       if (out.some((x) => x.id === id)) continue;
-      const name = String(t.name || '未命名模板').trim().slice(0, 30) || '未命名模板';
+      const name = String(t.name || mt('未命名模板')).trim().slice(0, 30) || mt('未命名模板');
       const content = String(t.content || '').slice(0, 20000);
       out.push({ id, name, content });
       if (out.length >= 20) break;
@@ -107,7 +127,7 @@ const DEFAULT_SETTINGS: LiteSettings = {
   defaultRealBrowser: false,
   exclusiveMcpPath: '',
   skillsPath: '',
-  language: 'zh-CN',
+  language: 'system',
   shortcuts: { ...DEFAULT_SHORTCUTS }
 };
 
@@ -152,7 +172,7 @@ async function attachRealChrome(account: AccountSlot): Promise<boolean> {
     broadcast();
     return true;
   }
-  setExecStatus('failed', `真 Chrome 嵌入失败：${res.error || '未知原因'}`);
+  setExecStatus('failed', mt('真 Chrome 嵌入失败：{0}', res.error || mt('未知原因')));
   broadcast();
   return false;
 }
@@ -207,7 +227,7 @@ function newSlot(providerId: string, slotIndex: number): AccountSlot {
     id: `${providerId}:${suffix}`,
     providerId,
     slotIndex,
-    label: slotIndex === 1 ? '主号' : slotIndex === 2 ? '备用号' : `账号 ${slotIndex}`,
+    label: slotIndex === 1 ? mt('主号') : slotIndex === 2 ? mt('备用号') : mt('账号 {0}', slotIndex),
     partition: `persist:nexlite-${providerId}-${suffix}`,
     createdAt: Date.now()
   };
@@ -221,7 +241,7 @@ function defaultState(): PersistedState {
       id: `${p.id}:1`,
       providerId: p.id,
       slotIndex: 1,
-      label: '主号',
+      label: mt('主号'),
       partition: `persist:nexlite-${p.id}-slot-1`,
       createdAt: Date.now()
     });
@@ -342,7 +362,7 @@ function loadState(): PersistedState {
           id: `${p.id}:1`,
           providerId: p.id,
           slotIndex: 1,
-          label: '主号',
+          label: mt('主号'),
           partition: `persist:nexlite-${p.id}-slot-1`,
           createdAt: Date.now()
         });
@@ -424,6 +444,7 @@ function currentWindowBounds(): WindowBoundsState | null {
 function snapshot(): LiteSnapshot {
   return {
     version: VERSION,
+    resolvedLanguage: resolvedLang(),
     providers: state.providers,
     accounts: state.accounts,
     activeProviderId: state.activeProviderId,
@@ -454,7 +475,7 @@ function accountIdForWebContents(wc: WebContents): string | null {
 
 function slotLabel(accountId: string): string {
   const account = state.accounts.find((a) => a.id === accountId);
-  if (!account) return '槽位';
+  if (!account) return mt('槽位');
   const provider = providerById(account.providerId);
   return `${provider?.shortName || account.providerId} #${account.slotIndex} ${account.label}`;
 }
@@ -599,7 +620,7 @@ function injectIntoView(account: AccountSlot, view: WebContentsView): void {
     protocolReminder: state.settings.protocolReminder,
     exclusiveMcpPath: state.settings.exclusiveMcpPath,
     skillsPath: state.settings.skillsPath,
-    language: state.settings.language
+    language: state.settings.language === 'system' ? (resolvedLang() === 'zh' ? 'zh-CN' : 'en-US') : state.settings.language
   }).then((ok) => {
     console.log('[Nexbr] inject result', account.id, ok);
     injectViewInFlight.delete(account.id);
@@ -662,7 +683,7 @@ function handleCrash(account: AccountSlot, view: WebContentsView, reason: string
   pendingUiRestore.add(account.id);
   void saveSlotUi(account.id).then(() => pendingUiRestore.add(account.id));
   if (count <= 1) {
-    setSlotExec(account.id, 'failed', '页面崩溃，正在自动重载');
+    setSlotExec(account.id, 'failed', mt('页面崩溃，正在自动重载'));
     broadcast();
     setTimeout(() => {
       if (!state.accounts.some((a) => a.id === account.id)) return;
@@ -683,8 +704,8 @@ function handleCrash(account: AccountSlot, view: WebContentsView, reason: string
       }
     }, 900);
   } else {
-    setSlotExec(account.id, 'failed', `页面连续崩溃 ${count} 次，已停止自动重载`);
-    notifyIfUnfocused('Nexbr 槽位崩溃', `${slotLabel(account.id)}：连续崩溃已停止自动重载（${reason}）`, account.id);
+    setSlotExec(account.id, 'failed', mt('页面连续崩溃 {0} 次，已停止自动重载', count));
+    notifyIfUnfocused(mt('Nexbr 槽位崩溃'), mt('{0}: repeated crashes, auto-reload stopped ({1})', slotLabel(account.id), reason), account.id);
     broadcast();
   }
 }
@@ -894,7 +915,7 @@ function getOrCreateView(account: AccountSlot): WebContentsView {
     maybeInject();
     broadcast();
   });
-  wc.on('render-process-gone', (_e, details) => handleCrash(account, view, `页面崩溃(${details?.reason || 'unknown'})`));
+  wc.on('render-process-gone', (_e, details) => handleCrash(account, view, mt('页面崩溃({0})', details?.reason || 'unknown')));
   wc.on('unresponsive', () => {
     hungSlots.add(account.id);
     broadcast();
@@ -904,7 +925,7 @@ function getOrCreateView(account: AccountSlot): WebContentsView {
       unresponsiveTimers.delete(account.id);
       // 'responsive' would have cleared this timer; still firing = still hung.
       try {
-        if (!wc.isDestroyed()) handleCrash(account, view, '页面无响应');
+        if (!wc.isDestroyed()) handleCrash(account, view, mt('页面无响应'));
       } catch { /* gone */ }
       broadcast();
     }, 6000);
@@ -919,7 +940,7 @@ function getOrCreateView(account: AccountSlot): WebContentsView {
   });
   wc.on('did-fail-load', (_e, code, desc, url, isMainFrame) => {
     if (!isMainFrame || code === -3) return; // -3 = aborted by a newer navigation
-    handleCrash(account, view, `加载失败(${desc || code} ${url || ''})`, url || undefined);
+    handleCrash(account, view, mt('加载失败({0} {1})', desc || code, url || ''), url || undefined);
   });
   attachShortcutInterception(wc);
   if (provider) void view.webContents.loadURL(provider.url);
@@ -1019,8 +1040,8 @@ function setSlotExec(
     (prev?.state === 'running' || prev?.state === 'confirm')
   ) {
     notifyIfUnfocused(
-      'Nexbr 执行完成',
-      stateName === 'done' ? `执行完成：${tool}（${slotLabel(accountId)}）` : `执行失败：${tool}（${slotLabel(accountId)}）`,
+      mt('Nexbr 执行完成'),
+      stateName === 'done' ? mt('执行完成：{0}（{1}）', tool, slotLabel(accountId)) : mt('执行失败：{0}（{1}）', tool, slotLabel(accountId)),
       accountId
     );
   }
@@ -1046,11 +1067,11 @@ async function injectPromptToActive(text: string, autoSend?: boolean): Promise<{
 }
 async function injectPromptInner(text: string, autoSend?: boolean): Promise<{ ok: boolean; error?: string }> {
   const account = activeAccount();
-  if (!account) return { ok: false, error: '没有当前槽位' };
+  if (!account) return { ok: false, error: mt('没有当前槽位') };
   const provider = providerById(account.providerId);
-  if (!provider) return { ok: false, error: '未知平台' };
+  if (!provider) return { ok: false, error: mt('未知平台') };
   if (chromeEmbeddedId === account.id) {
-    return { ok: false, error: '真 Chrome 模式下无法注入，请切回内置浏览器' };
+    return { ok: false, error: mt('真 Chrome 模式下无法注入，请切回内置浏览器') };
   }
   const view = getOrCreateView(account);
   for (let i = 0; i < 40; i++) {
@@ -1085,7 +1106,7 @@ async function injectPromptInner(text: string, autoSend?: boolean): Promise<{ ok
         el = pickEditor();
         if (!el) await sleep(200);
       }
-      if (!el) return { ok: false, error: '未找到输入框' };
+      if (!el) return { ok: false, error: ${JSON.stringify(mt('未找到输入框'))} };
       const frag0 = text.trim().slice(0, 24);
       const bodyBefore = document.body ? document.body.innerText : '';
       const fragCountBefore = frag0 ? bodyBefore.split(frag0).length - 1 : 0;
@@ -1108,7 +1129,7 @@ async function injectPromptInner(text: string, autoSend?: boolean): Promise<{ ok
       }
       await sleep(250);
       if (readVal().trim().length < Math.min(20, text.trim().length)) {
-        return { ok: false, error: '填入后校验不到文本' };
+        return { ok: false, error: ${JSON.stringify(mt('填入后校验不到文本'))} };
       }
       if (!autoSend) return { ok: true };
       const frag = text.trim().slice(0, 24);
@@ -1147,7 +1168,7 @@ async function injectPromptInner(text: string, autoSend?: boolean): Promise<{ ok
         for (let i = 0; i < 10; i++) { await sleep(200); if (sent()) return { ok: true }; }
         if (readVal().trim().length === 0) return { ok: true };
       }
-      return { ok: false, error: '已填入但发送未确认（输入框未清空）' };
+      return { ok: false, error: ${JSON.stringify(mt('已填入但发送未确认（输入框未清空）'))} };
     })()
   `;
   try {
@@ -1168,7 +1189,7 @@ async function buildWebAgentPromptFor(templateId?: string): Promise<string> {
 }
 
 async function buildWebAgentPrompt(_workspaceDir: string): Promise<string> {
-  return NEXBR_INJECT_PROMPT;
+  return injectPromptFor(resolvedLang());
 }
 
 function resolvedDark(): boolean {
@@ -1280,7 +1301,7 @@ function registerIpc(): void {
     chromeModeOverride.set(account.id, !wantRealChrome(account.id));
     if (wantRealChrome(account.id)) {
       const ok = await attachRealChrome(account);
-      if (ok) setExecStatus('idle', '真 Chrome 已嵌入，Google 登录用这个');
+      if (ok) setExecStatus('idle', mt('真 Chrome 已嵌入，Google 登录用这个'));
     } else {
       chromeEmbeddedId = null;
       await chromeHost.hideAllExcept(new Set());
@@ -1315,10 +1336,10 @@ function registerIpc(): void {
   });
   ipcMain.handle('account:cloneSlot', async (_e, accountId: string) => {
     const src = state.accounts.find((a) => a.id === accountId);
-    if (!src) return { ok: false, error: '源槽位不存在', snapshot: snapshot() };
+    if (!src) return { ok: false, error: mt('源槽位不存在'), snapshot: snapshot() };
     const maxIndex = Math.max(0, ...state.accounts.filter((a) => a.providerId === src.providerId).map((a) => a.slotIndex));
     const dst = newSlot(src.providerId, maxIndex + 1);
-    dst.label = `${src.label} 副本`.slice(0, 40);
+    dst.label = mt('{0} 副本', src.label).slice(0, 40);
     state.accounts.push(dst);
     saveState();
     try {
@@ -1399,7 +1420,7 @@ function registerIpc(): void {
     let normalized = String(url || '').trim();
     if (!/^https?:\/\//i.test(normalized)) normalized = `https://${normalized}`;
     const id = `custom-${Date.now().toString(36)}`;
-    const provider = makeCustomProvider(id, String(name || '自定义').trim().slice(0, 30) || '自定义', normalized);
+    const provider = makeCustomProvider(id, String(name || mt('自定义')).trim().slice(0, 30) || mt('自定义'), normalized);
     state.providers.push(provider);
     void resolveFaviconDataUrl(normalized).then((icon) => {
       if (icon) { provider.icon = icon; saveState(); broadcast(); }
@@ -1491,7 +1512,7 @@ function registerIpc(): void {
         workspaceDir: state.settings.workspaceDir,
         exclusiveMcpPath: state.settings.exclusiveMcpPath,
         skillsPath: state.settings.skillsPath,
-        language: state.settings.language
+        language: state.settings.language === 'system' ? (resolvedLang() === 'zh' ? 'zh-CN' : 'en-US') : state.settings.language
       };
       const js = `try{window.__nexbrApplyWebAgentConfig&&window.__nexbrApplyWebAgentConfig(${JSON.stringify(cfg)});}catch(e){}`;
       for (const view of viewPool.values()) {
@@ -1505,12 +1526,12 @@ function registerIpc(): void {
     }
     if (patch.webagentEnabled !== undefined && patch.webagentEnabled !== prevWebAgent) {
       if (patch.webagentEnabled) {
-        setExecStatus('idle', 'WebAgent 已开启');
+        setExecStatus('idle', mt('WebAgent 已开启'));
         const account = activeAccount();
         const view = account ? viewPool.get(account.id) : undefined;
         if (account && view) injectIntoView(account, view);
       } else {
-        setExecStatus('idle', 'WebAgent 已关闭（刷新网页后完全停用）');
+        setExecStatus('idle', mt('WebAgent 已关闭（刷新网页后完全停用）'));
       }
     }
     broadcast();
@@ -1518,8 +1539,8 @@ function registerIpc(): void {
   });
   ipcMain.handle('webagent:injectPrompt', async (_e, templateId?: string) => {
     if (!state.settings.promptInjectEnabled) {
-      setExecStatus('failed', '提示词注入已关闭');
-      return { ok: false, error: '提示词注入已关闭' };
+      setExecStatus('failed', mt('提示词注入已关闭'));
+      return { ok: false, error: mt('提示词注入已关闭') };
     }
     const active = activeAccount();
     const activeView = active ? viewPool.get(active.id) : undefined;
@@ -1527,16 +1548,16 @@ function registerIpc(): void {
     const convPath = (() => { try { return new URL(convUrl).pathname.replace(/\/+$/, ''); } catch { return ''; } })();
     const isNewConv = convPath.split('/').filter(Boolean).length <= 1 || /\/(chat|app|new)$/.test(convPath);
     if (active && !templateId && !isNewConv && protocolSentFor.get(active.id) === convUrl) {
-      setExecStatus('done', '协议已在本对话注入，未重复发送');
+      setExecStatus('done', mt('协议已在本对话注入，未重复发送'));
       return { ok: true };
     }
     const res = await injectPromptToActive(await buildWebAgentPromptFor(templateId), true);
     const ok = res.ok;
     if (ok && active && convUrl) protocolSentFor.set(active.id, convUrl);
     if (ok) lastInjectOkAt = Date.now();
-    if (ok) setExecStatus('done', '提示词已发送');
-    else if (Date.now() - lastInjectOkAt > 8000) setExecStatus('failed', `提示词注入失败（${res.error || '未知原因'}）`);
-    return ok ? { ok: true } : { ok: false, error: res.error || '发送失败' };
+    if (ok) setExecStatus('done', mt('提示词已发送'));
+    else if (Date.now() - lastInjectOkAt > 8000) setExecStatus('failed', mt('提示词注入失败（{0}）', res.error || mt('未知原因')));
+    return ok ? { ok: true } : { ok: false, error: res.error || mt('发送失败') };
   });
 
   // WebAgent host bridge (whitelist: loopback Nexus 8787/18080 only).
@@ -1597,7 +1618,7 @@ function registerIpc(): void {
     pendingConfirmInfo.set(id, { accountId, tool: String(payload?.tool || '') });
     upsertExecCard({ id, accountId, tool: String(payload?.tool || ''), argsSummary: String(payload?.argsSummary || '').slice(0, 400), state: 'confirm', resultSummary: '' });
     setSlotExec(accountId, 'confirm', String(payload?.tool || ''), { notify: false });
-    notifyIfUnfocused('Nexbr 危险操作待确认', `危险操作待确认：${payload?.tool || ''}`, accountId);
+    notifyIfUnfocused(mt('Nexbr 危险操作待确认'), mt('危险操作待确认：{0}', payload?.tool || ''), accountId);
     if (!mainWindow || mainWindow.isDestroyed()) return false;
     mainWindow.webContents.send('lite:execConfirmRequest', {
       id,
@@ -1608,7 +1629,7 @@ function registerIpc(): void {
       const timer = setTimeout(() => {
         pendingConfirms.delete(id);
         pendingConfirmInfo.delete(id);
-        upsertExecCard({ id, state: 'failed', resultSummary: '确认超时已拒绝' });
+        upsertExecCard({ id, state: 'failed', resultSummary: mt('确认超时已拒绝') });
         setSlotExec(accountId, 'failed', String(payload?.tool || ''));
         resolve(false);
       }, 120_000);
@@ -1625,9 +1646,9 @@ function registerIpc(): void {
   ipcMain.handle('webagent:respondConfirm', (_e, id: string, approved: boolean) => {
     const info = pendingConfirmInfo.get(id);
     pendingConfirmInfo.delete(id);
-    upsertExecCard({ id, state: approved ? 'running' : 'rejected', resultSummary: approved ? '' : '已拒绝' });
+    upsertExecCard({ id, state: approved ? 'running' : 'rejected', resultSummary: approved ? '' : mt('已拒绝') });
     if (info?.accountId) {
-      setSlotExec(info.accountId, approved ? 'running' : 'failed', info.tool || '已拒绝危险操作', { notify: false });
+      setSlotExec(info.accountId, approved ? 'running' : 'failed', info.tool || mt('已拒绝危险操作'), { notify: false });
     }
     const resolve = pendingConfirms.get(id);
     if (resolve) {
