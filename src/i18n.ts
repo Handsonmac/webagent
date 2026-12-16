@@ -145,6 +145,8 @@ const EN: Record<string, string> = {
  "界面语言": "Interface language",
  "监听中": "Listening",
  "真 Chrome 已嵌入，Google 登录用这个": "Real Chrome embedded; use it for Google sign-in",
+  "正在切换真 Chrome…": "Switching real Chrome…",
+  "已切回内置浏览器": "Switched back to the built-in browser",
  "真 Chrome 已嵌入，点击切回内置网页": "Real Chrome embedded; click to switch back to built-in page",
  "真 Chrome 模式下无法注入，请切回内置浏览器": "Cannot inject in real-Chrome mode; switch back to the built-in browser",
  "确认超时已拒绝": "Confirmation timed out; rejected",

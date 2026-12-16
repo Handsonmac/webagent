@@ -34,7 +34,7 @@ export function resolvedLang(): 'zh' | 'en' {
   if (env) return /^zh/i.test(env) ? 'zh' : 'en';
   try { return /^zh/i.test(app.getLocale() || '') ? 'zh' : 'en'; } catch { return 'en'; }
 }
-const MAIN_EN: Record<string, string> = {"主号": "Main", "备用号": "Backup", "未知平台": "Unknown platform", "源槽位不存在": "Source slot does not exist", "没有当前槽位": "No current slot", "提示词注入已关闭，去设置里开启": "Prompt injection is off; enable it in Settings", "真 Chrome 模式下无法注入，请切回内置浏览器": "Cannot inject in real-Chrome mode; switch back to the built-in browser", "协议已在本对话注入，未重复发送": "Protocol already injected in this chat; not sent again", "提示词已发送": "Prompt sent", "发送失败": "Send failed", "WebAgent 已开启": "WebAgent on", "WebAgent 已关闭（刷新网页后完全停用）": "WebAgent off (fully disabled after page reload)", "Nexbr 危险操作待确认": "Nexbr: dangerous action pending", "Nexbr 执行完成": "Nexbr: execution finished", "Nexbr 槽位崩溃": "Nexbr slot crashed", "已拒绝危险操作": "Dangerous action rejected", "确认超时已拒绝": "Confirmation timed out; rejected", "页面无响应": "Page not responding", "页面崩溃，正在自动重载": "Page crashed; auto-reloading", "默认模板": "Default template", "真 Chrome 嵌入失败：{0}": "Real Chrome embed failed: {0}", "未知原因": "unknown error", "账号 {0}": "Account {0}", "槽位": "Slot", "页面连续崩溃 {0} 次，已停止自动重载": "Page crashed {0} times in a row; auto-reload stopped", "{0}: repeated crashes, auto-reload stopped ({1})": "{0}: repeated crashes, auto-reload stopped ({1})", "页面崩溃({0})": "Page crashed ({0})", "加载失败({0} {1})": "Load failed ({0} {1})", "执行完成：{0}（{1}）": "Finished: {0} ({1})", "执行失败：{0}（{1}）": "Failed: {0} ({1})", "未找到输入框": "Input box not found", "填入后校验不到文本": "Text not verified after filling", "已填入但发送未确认（输入框未清空）": "Filled but send not confirmed (input not cleared)", "真 Chrome 已嵌入，Google 登录用这个": "Real Chrome embedded; use it for Google sign-in", "{0} 副本": "{0} copy", "自定义": "Custom", "提示词注入已关闭": "Prompt injection is off", "提示词注入失败（{0}）": "Prompt injection failed ({0})", "危险操作待确认：{0}": "Dangerous action pending: {0}", "已拒绝": "Rejected", "未命名模板": "Untitled template"};
+const MAIN_EN: Record<string, string> = {"主号": "Main", "备用号": "Backup", "未知平台": "Unknown platform", "源槽位不存在": "Source slot does not exist", "没有当前槽位": "No current slot", "提示词注入已关闭，去设置里开启": "Prompt injection is off; enable it in Settings", "真 Chrome 模式下无法注入，请切回内置浏览器": "Cannot inject in real-Chrome mode; switch back to the built-in browser", "协议已在本对话注入，未重复发送": "Protocol already injected in this chat; not sent again", "提示词已发送": "Prompt sent", "发送失败": "Send failed", "WebAgent 已开启": "WebAgent on", "WebAgent 已关闭（刷新网页后完全停用）": "WebAgent off (fully disabled after page reload)", "Nexbr 危险操作待确认": "Nexbr: dangerous action pending", "Nexbr 执行完成": "Nexbr: execution finished", "Nexbr 槽位崩溃": "Nexbr slot crashed", "已拒绝危险操作": "Dangerous action rejected", "确认超时已拒绝": "Confirmation timed out; rejected", "页面无响应": "Page not responding", "页面崩溃，正在自动重载": "Page crashed; auto-reloading", "默认模板": "Default template", "真 Chrome 嵌入失败：{0}": "Real Chrome embed failed: {0}", "未知原因": "unknown error", "账号 {0}": "Account {0}", "槽位": "Slot", "页面连续崩溃 {0} 次，已停止自动重载": "Page crashed {0} times in a row; auto-reload stopped", "{0}: repeated crashes, auto-reload stopped ({1})": "{0}: repeated crashes, auto-reload stopped ({1})", "页面崩溃({0})": "Page crashed ({0})", "加载失败({0} {1})": "Load failed ({0} {1})", "执行完成：{0}（{1}）": "Finished: {0} ({1})", "执行失败：{0}（{1}）": "Failed: {0} ({1})", "未找到输入框": "Input box not found", "填入后校验不到文本": "Text not verified after filling", "已填入但发送未确认（输入框未清空）": "Filled but send not confirmed (input not cleared)", "真 Chrome 已嵌入，Google 登录用这个": "Real Chrome embedded; use it for Google sign-in", "已切回内置浏览器": "Switched back to the built-in browser", "{0} 副本": "{0} copy", "自定义": "Custom", "提示词注入已关闭": "Prompt injection is off", "提示词注入失败（{0}）": "Prompt injection failed ({0})", "危险操作待确认：{0}": "Dangerous action pending: {0}", "已拒绝": "Rejected", "未命名模板": "Untitled template"};
 function mt(zh: string, ...args: unknown[]): string {
   let out = resolvedLang() === 'en' ? (MAIN_EN[zh] ?? zh) : zh;
   let i = 0;
@@ -164,7 +164,12 @@ async function attachRealChrome(account: AccountSlot): Promise<boolean> {
   const provider = providerById(account.providerId);
   const view = viewPool.get(account.id);
   const url = view?.webContents.getURL() || provider?.url || 'about:blank';
-  const res = await chromeHost.ensureAndAttach(account.id, account.partition, url, undefined, mainWindow, bounds);
+  let res: { ok: boolean; error?: string };
+  try {
+    res = await chromeHost.ensureAndAttach(account.id, account.partition, url, undefined, mainWindow, bounds);
+  } catch (e) {
+    res = { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
   if (res.ok) {
     chromeEmbeddedId = account.id;
     layoutActiveView();
@@ -172,6 +177,7 @@ async function attachRealChrome(account: AccountSlot): Promise<boolean> {
     broadcast();
     return true;
   }
+  console.error('[nexbr] real Chrome attach failed:', res.error);
   setExecStatus('failed', mt('真 Chrome 嵌入失败：{0}', res.error || mt('未知原因')));
   broadcast();
   return false;
@@ -1266,6 +1272,10 @@ function createWindow(): void {
   const account = activeAccount() || ensureProviderSlot(state.activeProviderId);
   getOrCreateView(account);
   layoutActiveView();
+  // Honor defaultRealBrowser on startup too; without this the setting says
+  // "real Chrome" while nothing is embedded, and the first globe click
+  // toggled the (invisible) mode off instead of opening Chrome.
+  setTimeout(() => applyChromeMode(account), 600);
 }
 
 function registerIpc(): void {
@@ -1298,14 +1308,26 @@ function registerIpc(): void {
   ipcMain.handle('chrome:toggle', async () => {
     const account = state.accounts.find((a) => a.id === state.activeAccountId);
     if (!account || !mainWindow) return snapshot();
-    chromeModeOverride.set(account.id, !wantRealChrome(account.id));
-    if (wantRealChrome(account.id)) {
-      const ok = await attachRealChrome(account);
-      if (ok) setExecStatus('idle', mt('真 Chrome 已嵌入，Google 登录用这个'));
-    } else {
-      chromeEmbeddedId = null;
-      await chromeHost.hideAllExcept(new Set());
-      layoutActiveView();
+    // Toggle by what is actually embedded, not by the wanted mode: if the
+    // default says real Chrome but attach never happened/failed, a click
+    // must open Chrome, not silently switch the wanted mode off.
+    const turningOn = chromeEmbeddedId !== account.id;
+    console.log('[nexbr] chrome toggle', { accountId: account.id, chromeEmbeddedId, turningOn });
+    chromeModeOverride.set(account.id, turningOn);
+    try {
+      if (turningOn) {
+        const ok = await attachRealChrome(account);
+        if (ok) setExecStatus('idle', mt('真 Chrome 已嵌入，Google 登录用这个'));
+        else chromeModeOverride.set(account.id, false);
+      } else {
+        chromeEmbeddedId = null;
+        await chromeHost.hideAllExcept(new Set());
+        layoutActiveView();
+        setExecStatus('idle', mt('已切回内置浏览器'));
+      }
+    } catch (e) {
+      console.error('[nexbr] chrome toggle failed:', e);
+      setExecStatus('failed', mt('真 Chrome 嵌入失败：{0}', e instanceof Error ? e.message : String(e)));
     }
     broadcast();
     return snapshot();

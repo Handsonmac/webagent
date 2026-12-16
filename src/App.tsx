@@ -519,7 +519,7 @@ export default function App() {
               className={iconBtn}
               style={{ color: 'var(--text-primary)', background: snap.chromeEmbedded ? 'var(--bg-selected)' : 'transparent', border: snap.chromeEmbedded ? '1px solid var(--border-default)' : '1px solid transparent' }}
               title={snap.chromeEmbedded ? t('真 Chrome 已嵌入，点击切回内置网页') : t('用真 Chrome 嵌入打开当前槽位（Google 登录）')}
-              onClick={() => void window.nexLite.toggleChrome().then(setSnap)}
+              onClick={() => { setPromptMsg(t('正在切换真 Chrome…')); void window.nexLite.toggleChrome().then((s2) => { setSnap(s2); setPromptMsg(s2.exec.state === 'failed' ? s2.exec.tool : s2.chromeEmbedded ? t('真 Chrome 已嵌入，Google 登录用这个') : t('已切回内置浏览器')); }).catch((e) => setPromptMsg(t('真 Chrome 嵌入失败：${String(e)}', String(e)))); }}
             >
               <Globe size={16} />
             </button>

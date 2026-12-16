@@ -51,6 +51,13 @@ export class NativeChromeHost {
       }
     });
 
+    this.worker.stderr.on('data', (d) => console.error('[nexbr] win-host stderr:', String(d).trim()));
+    this.worker.on('error', (e) => {
+      console.error('[nexbr] win-host spawn error:', e);
+      for (const req of this.pending.values()) req.reject(e);
+      this.pending.clear();
+      this.worker = null;
+    });
     this.worker.on('exit', () => {
       for (const req of this.pending.values()) {
         req.reject(new Error('win-host exited'));
@@ -62,15 +69,35 @@ export class NativeChromeHost {
 
   private call<T = any>(payload: Record<string, unknown>): Promise<T> {
     if (!this.worker) this.start();
+    if (!this.worker) return Promise.reject(new Error('win-host unavailable'));
     const id = this.nextId++;
+    // Never hang forever: a stuck win-host used to make the globe button
+    // look dead (no window, no error). Time out and restart the worker.
+    const timeoutMs = payload.cmd === 'launch' ? 35000 : 6000;
     return new Promise<T>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.worker!.stdin.write(JSON.stringify({ id, ...payload }) + '\n');
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        console.error('[nexbr] win-host call timed out:', payload.cmd);
+        try { this.worker?.kill(); } catch { /* ignore */ }
+        this.worker = null;
+        reject(new Error(`win-host ${String(payload.cmd)} timed out`));
+      }, timeoutMs);
+      this.pending.set(id, {
+        resolve: (v) => { clearTimeout(timer); resolve(v); },
+        reject: (e) => { clearTimeout(timer); reject(e); }
+      });
+      this.worker!.stdin.write(JSON.stringify({ id, ...payload }) + '\n', (err) => {
+        if (err) { this.pending.delete(id); clearTimeout(timer); reject(err); }
+      });
     });
   }
 
   findSystemBrowser(): { name: string; exe: string } | null {
-    const candidates =
+    const envExe = process.env.NEXBR_BROWSER_EXE;
+    if (envExe && fs.existsSync(envExe)) return { name: 'Chrome', exe: envExe };
+    const localAppData = process.env.LOCALAPPDATA || '';
+    const extra = localAppData ? [{ name: 'Chrome', exe: `${localAppData}\\Google\\Chrome\\Application\\chrome.exe` }] : [];
+    const platformCandidates =
       process.platform === 'darwin'
         ? [
             { name: 'Chrome', exe: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
@@ -88,12 +115,15 @@ export class NativeChromeHost {
               { name: 'Brave', exe: '/usr/bin/brave-browser' }
             ]
           : [
-              { name: 'Chrome', exe: 'C:\Program Files\Google\Chrome\Application\chrome.exe' },
-              { name: 'Chrome', exe: 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe' },
-              { name: 'Edge', exe: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' },
-              { name: 'Edge', exe: 'C:\Program Files\Microsoft\Edge\Application\msedge.exe' }
+              { name: 'Chrome', exe: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' },
+              { name: 'Chrome', exe: 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe' },
+              { name: 'Edge', exe: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' },
+              { name: 'Edge', exe: 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe' }
             ];
-    return candidates.find((c) => c.exe && fs.existsSync(c.exe)) || null;
+    const candidates = [...extra, ...platformCandidates];
+    const found = candidates.find((c) => c.exe && fs.existsSync(c.exe)) || null;
+    if (!found) console.error('[nexbr] no system browser found, checked:', candidates.map((c) => `${c.exe}=${fs.existsSync(c.exe)}`).join(' '));
+    return found;
   }
 
   private getScreenRect(mainWindow: BrowserWindow, dipBounds: WebViewBounds) {
