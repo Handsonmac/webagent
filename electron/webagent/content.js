@@ -448,15 +448,30 @@ const __webagentMain = function () {
     const targetDoc = document.documentElement;
     targetDoc.style.setProperty("--nx-primary", primary);
     targetDoc.style.setProperty("--nx-glow", `rgba(${rgb}, ${dark ? 0.35 : 0.20})`);
+    targetDoc.style.setProperty("--nx-accent-bg", `rgba(${rgb}, ${dark ? 0.14 : 0.08})`);
+    targetDoc.style.setProperty("--nx-accent-border", `rgba(${rgb}, ${dark ? 0.35 : 0.22})`);
+    targetDoc.setAttribute("data-nx-theme-mode", dark ? "dark" : "light");
     if (dark) {
       targetDoc.style.setProperty("--nx-card-bg", "rgba(18, 22, 32, 0.96)");
       targetDoc.style.setProperty("--nx-card-border", "1px solid rgba(255, 255, 255, 0.12)");
+      targetDoc.style.setProperty("--nx-tile-bg", "rgba(255, 255, 255, 0.04)");
+      targetDoc.style.setProperty("--nx-tile-border", "rgba(148, 163, 184, 0.16)");
       targetDoc.style.setProperty("--nx-text-primary", "#F8FAFC");
+      targetDoc.style.setProperty("--nx-text-muted", "#94A3B8");
+      targetDoc.style.setProperty("--nx-subtle-bg", "rgba(0, 0, 0, 0.22)");
+      targetDoc.style.setProperty("--nx-divider", "rgba(148, 163, 184, 0.16)");
+      targetDoc.style.setProperty("--nx-shadow-pill", "0 10px 30px rgba(0, 0, 0, 0.35)");
       targetDoc.style.setProperty("--nx-shadow-toast", "0 10px 30px rgba(0, 0, 0, 0.45)");
     } else {
       targetDoc.style.setProperty("--nx-card-bg", "rgba(255, 255, 255, 0.98)");
       targetDoc.style.setProperty("--nx-card-border", "1px solid rgba(226, 232, 240, 0.95)");
+      targetDoc.style.setProperty("--nx-tile-bg", "#FFFFFF");
+      targetDoc.style.setProperty("--nx-tile-border", "rgba(226, 232, 240, 0.9)");
       targetDoc.style.setProperty("--nx-text-primary", "#1E293B");
+      targetDoc.style.setProperty("--nx-text-muted", "#64748B");
+      targetDoc.style.setProperty("--nx-subtle-bg", "rgba(0, 0, 0, 0.03)");
+      targetDoc.style.setProperty("--nx-divider", "rgba(0, 0, 0, 0.08)");
+      targetDoc.style.setProperty("--nx-shadow-pill", "0 8px 24px rgba(0, 0, 0, 0.07)");
       targetDoc.style.setProperty("--nx-shadow-toast", "0 10px 25px rgba(0, 0, 0, 0.12)");
     }
     root.style.setProperty("--nx-primary", primary);
@@ -800,6 +815,7 @@ const __webagentMain = function () {
     vaultPath: GM_getValue("webagent_vault_path", GM_getValue("nexus_vault_path", "")),
     reviewSafeMode: GM_getValue("webagent_review_safe_mode", true),
     silentMemory: GM_getValue("webagent_silent_memory", false),
+    foldProcess: GM_getValue("webagent_fold_process", true),
     exclusiveMcpPath: GM_getValue("nexus_exclusive_mcp_path", ""),
     skillsPath: GM_getValue("webagent_skills_path", GM_getValue("nexus_skills_path", "")),
     activeExclusiveTools: GM_getValue("nexus_active_exclusive_tools", []),
@@ -1010,6 +1026,29 @@ const __webagentMain = function () {
       confirmRejectedToast: "Tool call rejected",
       confirmScriptNote: "This runs as a script on your computer (code execution).",
       silentMemoryLabel: "Hide memory_set blocks in the chat",
+      foldProcessLabel: "Fold execution process",
+      foldTitle: "Execution Process",
+      foldStepSingular: "{n} step",
+      foldStepPlural: "{n} steps",
+      foldRunning: "Running ({tool})",
+      foldDone: "Done",
+      foldFailedCount: "{n} failed",
+      foldStatusSuccess: "Success",
+      foldStatusError: "Failed",
+      foldStatusRunning: "Running",
+      foldModelCall: "Model Call",
+      foldInjectedResult: "Injected Result",
+      foldNoResultYet: "Waiting for execution / result...",
+      foldRunningLine: "Running {tool}…",
+      foldDonePrefixSingular: "Executed 1 step",
+      foldDonePrefix: "Executed {n} steps",
+      foldFailedSteps: "{n} failed",
+      foldTotalTime: "{s}s",
+      foldDetailArgs: "Args",
+      foldDetailResult: "Result",
+      foldDetailError: "Error",
+      foldCopyRaw: "Copy raw",
+      foldCopied: "Copied",
       safetyCircuitBreakerToast: "Continuous dispatch safety circuit breaker triggered. Send a message to reset.",
       invalidToolIgnoredToast: "Ignored non-Nexus tool call [{tool}] to prevent loop.",
       loopProtectionToast: "Identical action [{tool}] executed 3 times. Paused for safety.",
@@ -1217,6 +1256,29 @@ const __webagentMain = function () {
       confirmRejectedToast: "已拒绝该工具调用",
       confirmScriptNote: "该操作会以脚本形式在你的电脑上执行（代码执行）。",
       silentMemoryLabel: "在对话中隐藏 memory_set 代码块",
+      foldProcessLabel: "折叠执行过程",
+      foldTitle: "执行过程",
+      foldStepSingular: "{n} 步",
+      foldStepPlural: "{n} 步",
+      foldRunning: "进行中 ({tool})",
+      foldDone: "已完成",
+      foldFailedCount: "{n} 失败",
+      foldStatusSuccess: "成功",
+      foldStatusError: "失败",
+      foldStatusRunning: "进行中",
+      foldModelCall: "模型调用",
+      foldInjectedResult: "注入结果",
+      foldNoResultYet: "等待执行或回传结果...",
+      foldRunningLine: "正在执行 {tool}…",
+      foldDonePrefixSingular: "已执行 1 步",
+      foldDonePrefix: "已执行 {n} 步",
+      foldFailedSteps: "{n} 步失败",
+      foldTotalTime: "用时 {s} 秒",
+      foldDetailArgs: "参数",
+      foldDetailResult: "结果",
+      foldDetailError: "错误",
+      foldCopyRaw: "复制原文",
+      foldCopied: "已复制",
       safetyCircuitBreakerToast: "连续调度已安全熔断暂停，请手动发送指令或点击面板恢复",
       invalidToolIgnoredToast: "忽略非 Nexus MCP 工具调用 [{tool}]，已阻止无效循环",
       loopProtectionToast: "连续 3 次执行相同操作 [{tool}]，已温和暂停以防卡死",
@@ -1424,6 +1486,29 @@ const __webagentMain = function () {
       confirmRejectedToast: "ツール呼び出しを拒否しました",
       confirmScriptNote: "これはコンピューター上でスクリプトとして実行されます（コード実行）。",
       silentMemoryLabel: "チャット内の memory_set ブロックを隠す",
+      foldProcessLabel: "実行プロセスを折りたたむ",
+      foldTitle: "実行プロセス",
+      foldStepSingular: "{n} ステップ",
+      foldStepPlural: "{n} ステップ",
+      foldRunning: "実行中 ({tool})",
+      foldDone: "完了",
+      foldFailedCount: "{n} 失敗",
+      foldStatusSuccess: "成功",
+      foldStatusError: "失敗",
+      foldStatusRunning: "実行中",
+      foldModelCall: "モデル呼び出し",
+      foldInjectedResult: "注入結果",
+      foldNoResultYet: "実行・結果待ち...",
+      foldRunningLine: "{tool} を実行中…",
+      foldDonePrefixSingular: "1 ステップ実行済み",
+      foldDonePrefix: "{n} ステップ実行済み",
+      foldFailedSteps: "{n} 件失敗",
+      foldTotalTime: "{s}秒",
+      foldDetailArgs: "引数",
+      foldDetailResult: "結果",
+      foldDetailError: "エラー",
+      foldCopyRaw: "原文をコピー",
+      foldCopied: "コピー済み",
       safetyCircuitBreakerToast: "連続ディスパッチ保護が作動しました。メッセージを送信してリセットしてください。",
       invalidToolIgnoredToast: "ループ防止のため非 Nexus ツール呼び出し [{tool}] を無視しました。",
       loopProtectionToast: "同一操作 [{tool}] が3回連続実行されたため一時停止しました。",
@@ -1631,6 +1716,29 @@ const __webagentMain = function () {
       confirmRejectedToast: "Tool-Aufruf abgelehnt",
       confirmScriptNote: "Dies läuft als Skript auf deinem Computer (Codeausführung).",
       silentMemoryLabel: "memory_set-Blöcke im Chat ausblenden",
+      foldProcessLabel: "Ausführungsprozess einklappen",
+      foldTitle: "Ausführungsprozess",
+      foldStepSingular: "{n} Schritt",
+      foldStepPlural: "{n} Schritte",
+      foldRunning: "Läuft ({tool})",
+      foldDone: "Fertig",
+      foldFailedCount: "{n} fehlgeschlagen",
+      foldStatusSuccess: "Erfolg",
+      foldStatusError: "Fehler",
+      foldStatusRunning: "Läuft",
+      foldModelCall: "Modellaufruf",
+      foldInjectedResult: "Eingefügtes Ergebnis",
+      foldNoResultYet: "Warte auf Ausführung / Ergebnis...",
+      foldRunningLine: "{tool} wird ausgeführt…",
+      foldDonePrefixSingular: "1 Schritt ausgeführt",
+      foldDonePrefix: "{n} Schritte ausgeführt",
+      foldFailedSteps: "{n} fehlgeschlagen",
+      foldTotalTime: "{s}s",
+      foldDetailArgs: "Parameter",
+      foldDetailResult: "Ergebnis",
+      foldDetailError: "Fehler",
+      foldCopyRaw: "Original kopieren",
+      foldCopied: "Kopiert",
       safetyCircuitBreakerToast: "Schutzabschaltung ausgelöst. Senden Sie eine Nachricht zum Zurücksetzen.",
       invalidToolIgnoredToast: "Nicht-Nexus-Aufruf [{tool}] ignoriert.",
       loopProtectionToast: "Identische Aktion [{tool}] 3-mal ausgeführt. Aus Sicherheitsgründen pausiert.",
@@ -3622,6 +3730,228 @@ const __webagentMain = function () {
         background: rgba(16, 185, 129, 0.12) !important;
         padding: 1px 5px !important;
         border-radius: 4px !important;
+      }
+
+      /* ===== Fold Process Styles ===== */
+      .nx-fold-hidden,
+      [data-nx-folded="1"] {
+        display: none !important;
+      }
+      .nx-fold-box {
+        margin: 2px 0 6px 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        align-self: stretch !important;
+        box-sizing: border-box !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--nx-fold-color, var(--nx-text-muted, #64748B)) !important;
+        font-family: var(--nx-fold-font-family, ${CURRENT_THEME.fontFamily}) !important;
+        font-size: var(--nx-fold-font-size, 13px) !important;
+        line-height: var(--nx-fold-line-height, 1.5) !important;
+      }
+      .nx-fold-header {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 3px 0 !important;
+        cursor: pointer !important;
+        user-select: none !important;
+        font-size: inherit !important;
+        line-height: inherit !important;
+        font-family: inherit !important;
+        font-weight: 500 !important;
+        color: var(--nx-fold-color, var(--nx-text-muted, #64748B)) !important;
+        background: transparent !important;
+        border: none !important;
+        text-align: left !important;
+        max-width: 100% !important;
+        transition: color 0.15s ease !important;
+      }
+      .nx-fold-header:hover {
+        color: var(--nx-text-primary, inherit) !important;
+      }
+      .nx-fold-icon {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 14px !important;
+        height: 14px !important;
+        flex-shrink: 0 !important;
+        opacity: 0.8 !important;
+      }
+      .nx-fold-dot {
+        width: 6px !important;
+        height: 6px !important;
+        border-radius: 50% !important;
+        flex-shrink: 0 !important;
+        background: var(--nx-primary, #4D6BFE) !important;
+        animation: nxFoldPulse 1.3s ease-in-out infinite !important;
+      }
+      @keyframes nxFoldPulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.8); }
+      }
+      .nx-fold-title-text {
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+      .nx-fold-fail-text {
+        color: #EF4444 !important;
+        font-weight: 500 !important;
+      }
+      .nx-fold-arrow {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 14px !important;
+        height: 14px !important;
+        flex-shrink: 0 !important;
+        opacity: 0.75 !important;
+        transition: transform 0.15s ease !important;
+      }
+      .nx-fold-box.open > .nx-fold-header .nx-fold-arrow {
+        transform: rotate(180deg) !important;
+      }
+      .nx-fold-body-wrap {
+        display: grid !important;
+        grid-template-rows: 0fr !important;
+        opacity: 0 !important;
+        transition: grid-template-rows 0.15s ease, opacity 0.15s ease !important;
+      }
+      .nx-fold-box.open > .nx-fold-body-wrap {
+        grid-template-rows: 1fr !important;
+        opacity: 1 !important;
+      }
+      .nx-fold-body-inner {
+        overflow: hidden !important;
+      }
+      .nx-fold-body {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        margin: 4px 0 4px 6px !important;
+        padding-left: 12px !important;
+        border-left: 2px solid var(--nx-divider, rgba(148, 163, 184, 0.28)) !important;
+        max-height: 60vh !important;
+        overflow-y: auto !important;
+      }
+      .nx-fold-step {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .nx-fold-step-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+        padding: 4px 6px !important;
+        cursor: pointer !important;
+        font-size: 12.5px !important;
+        line-height: 1.45 !important;
+        color: var(--nx-text-primary, inherit) !important;
+        border-radius: 6px !important;
+        background: transparent !important;
+        border: none !important;
+        width: 100% !important;
+        text-align: left !important;
+        transition: background 0.12s ease !important;
+      }
+      .nx-fold-step-row:hover {
+        background: var(--nx-subtle-bg, rgba(0, 0, 0, 0.04)) !important;
+      }
+      .nx-fold-step-status {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 14px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        flex-shrink: 0 !important;
+      }
+      .nx-fold-step-status.is-success {
+        color: #10B981 !important;
+      }
+      .nx-fold-step-status.is-error {
+        color: #EF4444 !important;
+      }
+      .nx-fold-step-tool {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        font-weight: 600 !important;
+        flex-shrink: 0 !important;
+      }
+      .nx-fold-step-summary {
+        flex: 1 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        color: var(--nx-text-muted, #64748B) !important;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        font-size: 12px !important;
+      }
+      .nx-fold-step-dur {
+        flex-shrink: 0 !important;
+        font-size: 11.5px !important;
+        color: var(--nx-text-muted, #64748B) !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      .nx-fold-step-detail {
+        display: none !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        margin: 2px 6px 6px 20px !important;
+        padding: 8px 10px !important;
+        border-radius: 6px !important;
+        background: var(--nx-subtle-bg, rgba(148, 163, 184, 0.08)) !important;
+        max-height: 240px !important;
+        overflow: auto !important;
+        position: relative !important;
+      }
+      .nx-fold-step.open > .nx-fold-step-detail {
+        display: flex !important;
+      }
+      .nx-fold-detail-top {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+      }
+      .nx-fold-detail-label {
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        color: var(--nx-text-muted, #64748B) !important;
+      }
+      .nx-fold-copy-btn {
+        font-size: 11px !important;
+        padding: 2px 7px !important;
+        border-radius: 4px !important;
+        border: 1px solid var(--nx-divider, rgba(148, 163, 184, 0.28)) !important;
+        background: transparent !important;
+        color: var(--nx-text-muted, #64748B) !important;
+        cursor: pointer !important;
+        flex-shrink: 0 !important;
+      }
+      .nx-fold-copy-btn:hover {
+        color: var(--nx-text-primary, inherit) !important;
+        border-color: var(--nx-text-muted, #64748B) !important;
+      }
+      .nx-fold-detail-pre {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        color: var(--nx-text-primary, inherit) !important;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        font-size: 11.5px !important;
+        line-height: 1.45 !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+      }
+      .nx-fold-detail-pre.is-error {
+        color: #EF4444 !important;
       }
     `;
     document.head.appendChild(style);
@@ -5799,6 +6129,17 @@ Collaboration Guidelines:
               </label>
             </div>
 
+            <!-- Fold execution process (on by default) -->
+            <div class="nexus-switch-row">
+              <span class="nexus-label" id="nexus-lbl-fold-process" style="font-size: 11px; color: var(--nx-text-primary); display: inline-flex; align-items: center;">
+                ${nxSvg("layers", "nexus-ui-icon")} <span data-i18n="foldProcessLabel">${t('foldProcessLabel')}</span>
+              </span>
+              <label class="nexus-switch" style="transform: scale(0.85); transform-origin: right center;">
+                <input type="checkbox" id="nexus-cfg-fold-process" ${CONFIG.foldProcess ? "checked" : ""}>
+                <span class="nexus-slider"></span>
+              </label>
+            </div>
+
             <!-- 延迟与步数折叠卡片 -->
             <div style="margin-top: 4px;">
               <div class="nexus-adv-header" id="nexus-limits-toggle" style="padding: 4px 2px; border-radius: 6px; cursor: pointer;">
@@ -6347,6 +6688,8 @@ Collaboration Guidelines:
             try { chrome.storage.local.set({ webagent_language: newLang }); } catch(_) {}
           }
           applyLanguageUI();
+          // 折叠行文案跟随语言设置：切语言后立即强制重建折叠行（签名里已含语言），即时刷新标题/Args/Result/Copy raw
+          if (typeof scheduleFoldScan === "function") scheduleFoldScan(0, true);
           showToast(`${t('interfaceLanguage')}: ${NX_I18N[newLang].langName}`);
         }
       });
@@ -6640,6 +6983,22 @@ Collaboration Guidelines:
       });
     }
 
+    // Setting: fold execution process in the chat (on by default)
+    const foldProcessBox = drawerEl.querySelector("#nexus-cfg-fold-process");
+    if (foldProcessBox) {
+      foldProcessBox.addEventListener("change", (e) => {
+        CONFIG.foldProcess = e.target.checked;
+        GM_setValue("webagent_fold_process", CONFIG.foldProcess);
+        if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+          try { chrome.storage.local.set({ webagent_fold_process: CONFIG.foldProcess }); } catch(_) {}
+        }
+        if (typeof applyFoldProcessState === "function") {
+          applyFoldProcessState();
+        }
+        showToast(`${t("foldProcessLabel")}: ${CONFIG.foldProcess ? t("enabledText") : t("disabledText")}`);
+      });
+    }
+
     // 8. 设置项：自动执行开关
     const autoBox = drawerEl.querySelector("#nexus-cfg-auto");
     if (autoBox) {
@@ -6911,6 +7270,11 @@ Collaboration Guidelines:
     const lblDesens = drawerEl ? drawerEl.querySelector("#nexus-lbl-desens [data-i18n='desensitizationLabel']") : null;
     if (lblDesens) lblDesens.innerText = t('desensitizationLabel');
 
+    const lblFoldProcess = drawerEl ? drawerEl.querySelector("#nexus-lbl-fold-process [data-i18n='foldProcessLabel']") : null;
+    if (lblFoldProcess) lblFoldProcess.innerText = t('foldProcessLabel');
+
+    if (typeof scheduleFoldScan === "function") scheduleFoldScan(50, true);
+
     const descDesens = drawerEl ? drawerEl.querySelector("#nexus-desc-desens") : null;
     if (descDesens) descDesens.innerText = t('desensitizationDesc');
 
@@ -7049,8 +7413,73 @@ Collaboration Guidelines:
     return t;
   }
 
+  
+  // DSML 工具块（DeepSeek 原生格式）：能映射的走执行链路，不能映射的折叠隐藏不裸露。
+  function parseDsmlToolCall(text) {
+    if (!text || !/DSML/.test(text)) return null;
+    const norm = String(text).replace(/｜/g, "|");
+    const m = norm.match(/invoke\s+name="([^"]+)"([\s\S]*?)(?:<\/[^>]*invoke>|<\/[^>]*calls>|$)/);
+    if (!m) return null;
+    const name = m[1].trim();
+    const args = {};
+    const pre = /parameter\s+name="([^"]+)"[^>]*>([\s\S]*?)<\/[^>]*parameter>/g;
+    let pm;
+    while ((pm = pre.exec(m[2])) !== null) {
+      let v = pm[2].trim();
+      try { v = JSON.parse(v); } catch (_) {
+        if (/^-?\d+(\.\d+)?$/.test(v)) v = Number(v);
+        else if (v === "true") v = true;
+        else if (v === "false") v = false;
+      }
+      args[pm[1]] = v;
+    }
+    if (name === "computer_use" || name === "computer") {
+      if (typeof args.command === "string" && args.command.trim()) return { tool: "command_run", args: { command: args.command } };
+      return null;
+    }
+    const clean = name.toLowerCase();
+    if ((typeof KNOWN_BUILTIN_TOOLS !== "undefined" && KNOWN_BUILTIN_TOOLS.has(clean)) || clean.startsWith("localbridge_") || clean.startsWith("nexus_")) {
+      return { tool: name, args };
+    }
+    return null;
+  }
+
+  function foldDsmlBlocks(node) {
+    try {
+      if (!node || !node.querySelectorAll) return;
+      const all = Array.from(node.querySelectorAll("p, div, pre, li"));
+      const hits = all.filter((el) => {
+        if (el.dataset && el.dataset.nxDsmlFolded) return false;
+        const txt = el.textContent || "";
+        if (!/DSML/.test(txt) || !/(invoke|calls)/.test(txt)) return false;
+        // 只取最小块：子元素也含 DSML 时交给子元素
+        return !Array.from(el.children || []).some((c) => /DSML/.test(c.textContent || ""));
+      });
+      if (!hits.length) return;
+      const first = hits[0];
+      const details = document.createElement("details");
+      details.className = "nx-fold-box nx-dsml-fold";
+      details.style.cssText = "font-size:12px;color:#64748b;margin:4px 0;";
+      const summary = document.createElement("summary");
+      summary.textContent = "已折叠 DSML 工具块";
+      summary.style.cursor = "pointer";
+      const pre = document.createElement("pre");
+      pre.textContent = hits.map((el) => (el.textContent || "").trim()).join("\n");
+      pre.style.cssText = "white-space:pre-wrap;word-break:break-all;";
+      details.appendChild(summary);
+      details.appendChild(pre);
+      if (first.parentNode) first.parentNode.insertBefore(details, first);
+      hits.forEach((el) => { if (el.dataset) el.dataset.nxDsmlFolded = "1"; el.style.display = "none"; });
+    } catch (_) {}
+  }
+
   function parseToolCallFromReply(text, lastMsgNode) {
     if (!text && !lastMsgNode) return null;
+    // 只有“非注入、且不在用户角色容器内”的节点才能解析工具调用：协议消息里的示例 JSON 绝不能当成工具调用
+    if (!isToolCallParseAllowed(text, lastMsgNode)) return null;
+    foldDsmlBlocks(lastMsgNode);
+    const dsmlCall = parseDsmlToolCall(text || (lastMsgNode ? lastMsgNode.textContent : ""));
+    if (dsmlCall) return dsmlCall;
 
     // 1. 优先直接从 HTML DOM 的 pre/code 代码块提取（网页 Markdown 渲染后通常剥除反引号）
     if (lastMsgNode) {
@@ -7775,6 +8204,12 @@ ${stepsText}
       if (isExecuting) return;
 
       const isGen = currentAdapter.isGenerating();
+      if (typeof foldWasGenerating !== "undefined") {
+        if (foldWasGenerating && !isGen && typeof scheduleFoldScan === "function") {
+          scheduleFoldScan(120);
+        }
+        foldWasGenerating = isGen;
+      }
       const currentText = currentAdapter.getLastReplyText();
       const lastNode = currentAdapter.getLastReplyElement();
 
@@ -7953,11 +8388,13 @@ ${stepsText}
   }
 
   let pendingConfirmCard = null;
+  let pendingConfirmReplyEl = null;
 
   // Manual mode (auto-execute off): show a Run / Reject card for each detected tool call.
   // All model-controlled text is set with textContent.
   function showToolConfirmCard(toolCall, onRun) {
     if (pendingConfirmCard && pendingConfirmCard.parentNode) pendingConfirmCard.parentNode.removeChild(pendingConfirmCard);
+    try { pendingConfirmReplyEl = currentAdapter?.getLastReplyElement?.() || null; } catch (_) { pendingConfirmReplyEl = null; }
     const card = document.createElement("div");
     card.className = "nexus-confirm-card";
     card.setAttribute("role", "dialog");
@@ -8012,7 +8449,11 @@ ${stepsText}
 
     const close = () => {
       if (card.parentNode) card.parentNode.removeChild(card);
-      if (pendingConfirmCard === card) pendingConfirmCard = null;
+      if (pendingConfirmCard === card) {
+        pendingConfirmCard = null;
+        pendingConfirmReplyEl = null;
+      }
+      if (typeof scheduleFoldScan === "function") scheduleFoldScan(50);
     };
     rejectBtn.addEventListener("click", () => {
       close();
@@ -8025,6 +8466,7 @@ ${stepsText}
 
     (document.body || document.documentElement).appendChild(card);
     pendingConfirmCard = card;
+    if (typeof scheduleFoldScan === "function") scheduleFoldScan(50);
   }
 
   function handleToolCallAutomatically(toolCall) {
@@ -8094,8 +8536,18 @@ ${stepsText}
     }
 
     showToast(`${t('executingTool')} ${toolCall.tool}...`);
+    const __foldStartMs = Date.now();
+    // 折叠：记下这条实际执行的调用（工具名 + 参数），并标记为执行中；扫描时优先用台账匹配，其次才解析回复文本
+    try {
+      if (typeof recordFoldExecutedCall === "function") recordFoldExecutedCall(toolCall.tool, toolCall.args);
+      if (typeof recordFoldExecutionStart === "function") recordFoldExecutionStart(toolCall.tool, toolCall.args);
+    } catch (_) {}
 
     executeNexusTool(toolCall.tool, toolCall.args, (res) => {
+      try { if (typeof recordFoldExecutionEnd === "function") recordFoldExecutionEnd(toolCall.tool, toolCall.args); } catch (_) {}
+      if (typeof recordFoldStepDuration === "function") {
+        recordFoldStepDuration(toolCall.tool, toolCall.args, Date.now() - __foldStartMs);
+      }
       let feedbackText = "";
       let dataStr = "";
       if (res.ok) {
@@ -8215,6 +8667,8 @@ ${stepsText}
   // 安全缓冲调度器：带倒计时提示与防频繁风控保护
   function safeDispatchFeedbackToChat(feedbackText, toolName) {
     latestFeedbackText = feedbackText;
+    // 注入记账：发送前记下这条反馈（前 200 字符哈希 + 工具名 + 时间），供前缀匹配不到时兜底识别
+    try { if (typeof recordInjectedFeedback === "function") recordInjectedFeedback(feedbackText, toolName); } catch (_) {}
     const delaySec = Math.max(1.0, Math.min(10.0, parseFloat(CONFIG.sendDelay) || 3.0));
     let remainingMs = Math.round(delaySec * 1000);
 
@@ -8250,6 +8704,63 @@ ${stepsText}
         return;
       }
 
+      const hideInputDuringSend = Boolean(
+        CONFIG.foldProcess &&
+        typeof FOLD_SITE_ADAPTERS !== "undefined" &&
+        FOLD_SITE_ADAPTERS[PLATFORM]?.enabled
+      );
+      const prevColor = inputEl.style.getPropertyValue("color");
+      const prevColorPrio = inputEl.style.getPropertyPriority("color");
+      const prevCaret = inputEl.style.getPropertyValue("caret-color");
+      const prevCaretPrio = inputEl.style.getPropertyPriority("caret-color");
+      const prevMaxH = inputEl.style.getPropertyValue("max-height");
+      const prevMaxHPrio = inputEl.style.getPropertyPriority("max-height");
+      const prevH = inputEl.style.getPropertyValue("height");
+      const prevHPrio = inputEl.style.getPropertyPriority("height");
+      const prevOverflow = inputEl.style.getPropertyValue("overflow");
+      const prevOverflowPrio = inputEl.style.getPropertyPriority("overflow");
+      const wrapEl = (inputEl.parentElement && !inputEl.parentElement.querySelector("button, [role='button']"))
+        ? inputEl.parentElement
+        : null;
+      const prevWrapMaxH = wrapEl ? wrapEl.style.getPropertyValue("max-height") : "";
+      const prevWrapMaxHPrio = wrapEl ? wrapEl.style.getPropertyPriority("max-height") : "";
+      const prevWrapOverflow = wrapEl ? wrapEl.style.getPropertyValue("overflow") : "";
+      const prevWrapOverflowPrio = wrapEl ? wrapEl.style.getPropertyPriority("overflow") : "";
+      const restoreInputStyle = () => {
+        try {
+          if (prevColor) inputEl.style.setProperty("color", prevColor, prevColorPrio);
+          else inputEl.style.removeProperty("color");
+          if (prevCaret) inputEl.style.setProperty("caret-color", prevCaret, prevCaretPrio);
+          else inputEl.style.removeProperty("caret-color");
+          if (prevMaxH) inputEl.style.setProperty("max-height", prevMaxH, prevMaxHPrio);
+          else inputEl.style.removeProperty("max-height");
+          if (prevH) inputEl.style.setProperty("height", prevH, prevHPrio);
+          else inputEl.style.removeProperty("height");
+          if (prevOverflow) inputEl.style.setProperty("overflow", prevOverflow, prevOverflowPrio);
+          else inputEl.style.removeProperty("overflow");
+          if (wrapEl) {
+            if (prevWrapMaxH) wrapEl.style.setProperty("max-height", prevWrapMaxH, prevWrapMaxHPrio);
+            else wrapEl.style.removeProperty("max-height");
+            if (prevWrapOverflow) wrapEl.style.setProperty("overflow", prevWrapOverflow, prevWrapOverflowPrio);
+            else wrapEl.style.removeProperty("overflow");
+          }
+        } catch (_) {}
+      };
+      if (hideInputDuringSend) {
+        try {
+          inputEl.style.setProperty("color", "transparent", "important");
+          inputEl.style.setProperty("caret-color", "transparent", "important");
+          inputEl.style.setProperty("max-height", "44px", "important");
+          inputEl.style.setProperty("height", "44px", "important");
+          inputEl.style.setProperty("overflow", "hidden", "important");
+          if (wrapEl) {
+            wrapEl.style.setProperty("max-height", "44px", "important");
+            wrapEl.style.setProperty("overflow", "hidden", "important");
+          }
+        } catch (_) {}
+        setTimeout(restoreInputStyle, 1500);
+      }
+
       currentAdapter.setValue(inputEl, feedbackText);
 
       setTimeout(() => {
@@ -8268,6 +8779,7 @@ ${stepsText}
           dispatchSubmit(inputEl);
           showToast(`${t('resultSubmittedEnter')}`);
         }
+        if (hideInputDuringSend) setTimeout(restoreInputStyle, 120);
       }, 400);
     }
   }
@@ -8361,6 +8873,1538 @@ ${stepsText}
     }, 3500);
   }
 
+  // ===== Fold Process =====
+  const FOLD_INJECTED_PREFIXES = [
+    // Execution results (en, zh, ja, de)
+    "[WebAgent 2.0 Local MCP Execution Result]",
+    "【WebAgent 2.0 本地 MCP 执行结果反馈】",
+    "【WebAgent 2.0 ローカル MCP 実行結果】",
+    "[WebAgent 2.0 Lokales MCP-Ausführungsergebnis]",
+    // Execution errors (en, zh, ja, de)
+    "[WebAgent 2.0 Local MCP Execution Error]",
+    "【WebAgent 2.0 本地 MCP 执行错误报告】",
+    "【WebAgent 2.0 ローカル MCP 実行エラー報告】",
+    "[WebAgent 2.0 Lokaler MCP-Ausführungsfehler]",
+    // Circuit breaker & safety notices (en, zh, ja, de)
+    "[WebAgent Auto-Execution Circuit Breaker]",
+    "【WebAgent 自动执行熔断保护】",
+    "【WebAgent 自動実行サーキットブレーカー】",
+    "[WebAgent Automatische Schutzabschaltung]",
+    "【WebAgent 智能防护提醒】",
+    "【系统自愈",
+    // Nexus MCP & Skill protocols (en, zh, ja, de)
+    "【Nexus 专属 MCP 协议已就绪】",
+    "【Nexus 専用 MCP プロトコル準備完了】",
+    "[Nexus Exclusive MCP Protocol Ready]",
+    "【Nexus Skill 协作调度协议】",
+    "【Nexus Skill 連携プロトコル】",
+    "[Nexus Skill Kollaborationsprotokoll]",
+    "[Nexus Skill Collaboration Protocol]",
+    "[Nexus Skill:",
+    // Generic WebAgent / Nexus / warning prefixes
+    "【Nexus",
+    "【WebAgent",
+    "[Nexus",
+    "[WebAgent",
+    "⚠️",
+  ];
+
+  function isInjectedProcessText(text) {
+    if (!text) return false;
+    const trimmed = String(text).trim();
+    if (FOLD_INJECTED_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) return true;
+    // 兜底：前缀匹配不到时，用注入记账（前 200 字符哈希）识别
+    try { return isKnownInjectedFeedback(text); } catch (_) { return false; }
+  }
+
+  function isInjectedErrorText(text) {
+    if (!text) return false;
+    const trimmed = String(text).trim();
+    const errorMarkers = [
+      "[WebAgent 2.0 Local MCP Execution Error]",
+      "【WebAgent 2.0 本地 MCP 执行错误报告】",
+      "【WebAgent 2.0 ローカル MCP 実行エラー報告】",
+      "[WebAgent 2.0 Lokaler MCP-Ausführungsfehler]",
+      "[WebAgent Auto-Execution Circuit Breaker]",
+      "【WebAgent 自动执行熔断保护】",
+      "【WebAgent 自動実行サーキットブレーカー】",
+      "[WebAgent Automatische Schutzabschaltung]",
+      "【WebAgent 智能防护提醒】",
+      "⚠️",
+    ];
+    return errorMarkers.some((m) => trimmed.startsWith(m));
+  }
+
+  // ===== Fold: injected-feedback ledger / executed-call matching / debug (2026-12-03) =====
+  // 注入记账：safeDispatchFeedbackToChat 发送前记下每条反馈（文本前 200 字符哈希 + 工具名 + 时间），
+  // 按会话 URL 分组存 chrome.storage.local，每个会话最多 200 条。前缀匹配不到时用它兜底识别注入消息。
+  const foldInjectedLedger = new Map();
+  function foldInjectedHash(text) {
+    const s = String(text || "").slice(0, 200);
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return "h" + h.toString(16);
+  }
+  function recordInjectedFeedback(feedbackText, toolName) {
+    try {
+      const url = (typeof location !== "undefined" && location.href) || "";
+      const entry = { hash: foldInjectedHash(feedbackText), tool: String(toolName || ""), at: Date.now() };
+      const list = foldInjectedLedger.get(url) || [];
+      list.push(entry);
+      while (list.length > 200) list.shift();
+      foldInjectedLedger.set(url, list);
+      if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+        const key = "webagent_injected_ledger";
+        chrome.storage.local.get(key, (items) => {
+          try {
+            const all = (items && items[key]) || {};
+            const arr = Array.isArray(all[url]) ? all[url].slice() : [];
+            arr.push(entry);
+            while (arr.length > 200) arr.shift();
+            all[url] = arr;
+            chrome.storage.local.set({ [key]: all });
+          } catch (_) {}
+        });
+      }
+    } catch (_) {}
+  }
+  function hydrateFoldInjectedLedger() {
+    try {
+      if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) return;
+      const url = (typeof location !== "undefined" && location.href) || "";
+      chrome.storage.local.get("webagent_injected_ledger", (items) => {
+        try {
+          const all = (items && items.webagent_injected_ledger) || {};
+          const arr = Array.isArray(all[url]) ? all[url].slice(-200) : [];
+          if (arr.length) foldInjectedLedger.set(url, arr);
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+  function isKnownInjectedFeedback(text) {
+    if (!text) return false;
+    const hash = foldInjectedHash(text);
+    try {
+      const url = (typeof location !== "undefined" && location.href) || "";
+      const list = foldInjectedLedger.get(url) || [];
+      if (list.some((e) => e.hash === hash)) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  // 实际执行过的工具调用台账：runToolCall 登记，扫描时优先用它匹配（工具名 + 参数），其次才用解析结果。
+  const foldExecutedCalls = new Map();
+  function foldToolSig(tool, args) {
+    try { return String(tool || "") + "::" + JSON.stringify(args || {}); } catch (_) { return String(tool || "") + "::{}"; }
+  }
+  function recordFoldExecutedCall(tool, args) {
+    try {
+      const sig = foldToolSig(tool, args);
+      const prev = foldExecutedCalls.get(sig);
+      foldExecutedCalls.set(sig, { tool: String(tool || ""), args: args || {}, count: (prev ? prev.count : 0) + 1, at: Date.now() });
+      if (foldExecutedCalls.size > 500) {
+        const firstKey = foldExecutedCalls.keys().next().value;
+        foldExecutedCalls.delete(firstKey);
+      }
+    } catch (_) {}
+  }
+  function matchFoldExecutedCall(tool, args) {
+    try { return foldExecutedCalls.get(foldToolSig(tool, args)) || null; } catch (_) { return null; }
+  }
+  // 执行中登记：runToolCall 开始时记入、回调回来时移除。模型已停更（isGenerating 为 false）
+  // 不代表执行结束，扫描时靠它判断步骤是否仍在执行。
+  const foldInFlightToolSigs = new Set();
+  function recordFoldExecutionStart(tool, args) {
+    try { foldInFlightToolSigs.add(foldToolSig(tool, args)); } catch (_) {}
+  }
+  function recordFoldExecutionEnd(tool, args) {
+    try { foldInFlightToolSigs.delete(foldToolSig(tool, args)); } catch (_) {}
+  }
+
+  // 用户角色容器判断：节点位于用户消息整块内时，不解析工具调用。
+  function isInUserTurnContainer(node) {
+    try {
+      if (!node || !node.closest) return false;
+      if (PLATFORM === "gemini") {
+        return Boolean(node.closest("user-query, .user-query-container, [data-turn-role='User']"));
+      }
+      if (PLATFORM === "aistudio") {
+        const turn = node.closest("ms-chat-turn");
+        return Boolean(turn && turn.querySelector("[data-turn-role='User'], .chat-turn-container.user") && !turn.querySelector(".chat-turn-container.model, [data-turn-role='Model']"));
+      }
+      const adapter = (typeof FOLD_SITE_ADAPTERS !== "undefined" && FOLD_SITE_ADAPTERS[PLATFORM]) || null;
+      const userTurnSel = adapter && adapter.userTurnSel;
+      if (userTurnSel && node.closest(userTurnSel)) return true;
+      const userExplicitSel = adapter && adapter.userExplicitSel;
+      if (userExplicitSel && node.closest(userExplicitSel)) return true;
+      return false;
+    } catch (_) { return false; }
+  }
+  // AI 回复判断：匹配本站 modelTurnSel，且不在 userTurnSel 内。包装节点（含 AI 回复块的 turn 容器）也算匹配；
+  // 未配 modelTurnSel 的站沿用旧内容级判断（仅用于默认不启用的未实测站）。
+  function isModelTurnEl(el) {
+    try {
+      if (!el || el.nodeType !== 1) return false;
+      const adapter = (typeof FOLD_SITE_ADAPTERS !== "undefined" && FOLD_SITE_ADAPTERS[PLATFORM]) || null;
+      const userTurnSel = adapter && adapter.userTurnSel;
+      if (userTurnSel && el.closest && el.closest(userTurnSel)) return false;
+      const modelTurnSel = adapter && adapter.modelTurnSel;
+      if (modelTurnSel) {
+        return Boolean(
+          (el.matches && el.matches(modelTurnSel)) ||
+          (el.querySelector && el.querySelector(modelTurnSel)) ||
+          (el.closest && el.closest(modelTurnSel))
+        );
+      }
+      const modelSel = adapter && adapter.modelSel;
+      if (!modelSel) return false;
+      return Boolean((el.matches && el.matches(modelSel)) || (el.querySelector && el.querySelector(modelSel)));
+    } catch (_) { return false; }
+  }
+  // 工具调用解析准入：只有“非注入、且不在用户角色容器内”的节点才能解析。
+  // 协议消息里的示例 JSON（如 nexus_discover_tools）绝不能当成工具调用。
+  function isToolCallParseAllowed(text, node) {
+    try {
+      if (isInjectedProcessText(text)) return false;
+      if (node && node.nodeType === 1 && isInUserTurnContainer(node)) return false;
+      return true;
+    } catch (_) { return false; }
+  }
+
+  // 折叠调试开关：localStorage webagent_fold_debug=1 时，在 console 输出每次扫描的站点、
+  // listContainer 与每条消息的分类及原因，方便对着截图查。
+  function foldDebugEnabled() {
+    try { return typeof localStorage !== "undefined" && localStorage.getItem("webagent_fold_debug") === "1"; } catch (_) { return false; }
+  }
+  function foldDebugLog() {
+    if (!foldDebugEnabled()) return;
+    try {
+      const args = Array.prototype.slice.call(arguments);
+      args.unshift("[WebAgent fold]");
+      console.log.apply(console, args);
+    } catch (_) {}
+  }
+  function describeFoldNode(el) {
+    try {
+      if (!el) return "none";
+      const tag = (el.tagName || "?").toLowerCase();
+      const id = el.id ? "#" + el.id : "";
+      const cls = (el.className && typeof el.className === "string") ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+      return tag + id + cls;
+    } catch (_) { return "?"; }
+  }
+  function dedupeTopLevelElements(elements) {
+    const set = new Set(elements);
+    return elements.filter((el) => {
+      let parent = el.parentElement;
+      while (parent) {
+        if (set.has(parent)) return false;
+        parent = parent.parentElement;
+      }
+      return true;
+    });
+  }
+
+  function extractBlockText(el) {
+    if (!el) return "";
+    try {
+      const blocks = el.querySelectorAll("p, li, pre");
+      if (blocks && blocks.length > 0) {
+        const parts = [];
+        blocks.forEach((b) => {
+          // Only take leaf-level blocks (not nested inside another matched block)
+          if (b.parentElement && b.parentElement.closest("p, li, pre") && b.parentElement.closest("p, li, pre") !== b) return;
+          const t = (b.textContent || "").trim();
+          if (t) parts.push(t);
+        });
+        if (parts.length) return parts.join("\n");
+      }
+    } catch (_) {}
+    return (el.textContent || "").trim();
+  }
+
+  function extractGeminiUserText(el) {
+    if (!el) return "";
+    const textNode = el.querySelector(".query-text") ||
+      el.querySelector("[data-test-id='user-query-text']") ||
+      el.querySelector(".user-query-bubble-with-background") ||
+      el;
+    let txt = extractBlockText(textNode);
+    txt = txt.trim().replace(/^(You said|你说|あなたの発言|Du hast gesagt)\s*/i, "").trim();
+    return txt;
+  }
+
+  function extractModelCleanText(el, stripSelectors) {
+    if (!el) return "";
+    try {
+      const clone = el.cloneNode(true);
+      if (stripSelectors) {
+        clone.querySelectorAll(stripSelectors).forEach((n) => n.remove());
+      }
+      // 折叠行自己的文本绝不能被当成回复文本：Gemini 回合内插入时折叠行在 model-response
+      // 子树里，它的标题、Args JSON、Result 若留在克隆里，会被再解析出假步骤，
+      // 或被当成注入反馈。DeepSeek/Qwen 上折叠行不在回复块内，这里是空操作。
+      clone.querySelectorAll(".nx-fold-box").forEach((n) => n.remove());
+      const cleaned = (clone.textContent || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (!cleaned && (el.textContent.includes('"tool"') || el.textContent.includes("```"))) {
+        return (el.textContent || "").trim();
+      }
+      return cleaned;
+    } catch (_) {
+      return (el.textContent || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    }
+  }
+
+  function findLowestCommonAncestor(nodes) {
+    if (!nodes || !nodes.length) return null;
+    if (nodes.length === 1) return nodes[0].parentElement;
+    let cur = nodes[0].parentElement;
+    while (cur) {
+      if (nodes.every((n) => cur.contains(n))) return cur;
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  let foldRoundStateMap = new WeakMap();
+  const cachedSiteListContainers = Object.create(null);
+
+  function collectMessagesByListContainer(platformKey, opts) {
+    const userExplicitSel = opts.userExplicitSel;
+    // 用户容器选择器：新字段 userTurnSel 优先，旧字段 userExplicitSel 兼容保留
+    const userSel = [opts.userTurnSel, userExplicitSel].filter(Boolean).join(", ");
+    const modelRaw = Array.from(document.querySelectorAll(opts.modelSel))
+      .filter((el) => !el.closest(userSel) && !el.closest("#nexus-agent-root, .nx-fold-box"));
+
+    const modelNodes = dedupeTopLevelElements(
+      modelRaw.map((el) => (opts.turnWrapSel ? (el.closest(opts.turnWrapSel) || el) : el))
+    ).filter((el) => !el.closest(userSel));
+
+    if (!modelNodes.length) return [];
+
+    // 用户消息节点（与模型节点一起求最近公共祖先；用户选择器按站配置）
+    const userNodes = userSel
+      ? Array.from(document.querySelectorAll(userSel))
+          .filter((el) => !el.closest("#nexus-agent-root, .nx-fold-box"))
+      : [];
+    // listContainer：优先用站点配置的 listSel；缓存只在仍包含最新一条消息时有效，否则作废重算；
+    // 没有 listSel 就每次扫描重新取“所有用户消息 + 所有回复”的最近公共祖先。
+    let listContainer = null;
+    const cachedList = cachedSiteListContainers[platformKey];
+    const latestTurnEl = modelNodes.length
+      ? modelNodes[modelNodes.length - 1]
+      : (userNodes.length ? userNodes[userNodes.length - 1] : null);
+    if (cachedList && cachedList.isConnected && latestTurnEl && cachedList.contains(latestTurnEl)) {
+      listContainer = cachedList;
+    } else {
+      if (opts.listSel) {
+        try {
+          const configured = document.querySelector(opts.listSel);
+          if (configured && modelNodes.some((m) => configured.contains(m))) listContainer = configured;
+        } catch (_) { /* 选择器无效时走 LCA 兜底 */ }
+      }
+      if (!listContainer) {
+        listContainer = findLowestCommonAncestor(dedupeTopLevelElements([...userNodes, ...modelNodes]));
+      }
+      if (listContainer) cachedSiteListContainers[platformKey] = listContainer;
+    }
+
+    if (listContainer) {
+      cachedSiteListContainers[platformKey] = listContainer;
+      const out = [];
+      const children = Array.from(listContainer.children);
+      for (const child of children) {
+        if (child.matches(".nx-fold-box, script, style")) continue;
+        if (child.querySelector("textarea, [contenteditable='true']")) continue;
+        const isExplicitUser = child.matches(userSel) ||
+          (Boolean(child.querySelector(userSel)) && !child.querySelector(opts.modelSel));
+        // AI 回复必须同时满足：匹配本站 modelTurnSel，且不在用户容器内
+        const isModel = !isExplicitUser && isModelTurnEl(child) && (
+          modelNodes.some((m) => child === m || child.contains(m) || m.contains(child)) ||
+          Boolean(child.querySelector(opts.modelSel))
+        );
+        if (isModel) {
+          out.push({
+            el: child,
+            type: "model",
+            text: extractModelCleanText(child, opts.stripSel),
+          });
+        } else {
+          const txt = extractBlockText(child);
+          if (txt) {
+            out.push({ el: child, type: "user", text: txt });
+          }
+        }
+      }
+      if (out.length) return out;
+    }
+
+    // Fallback if listContainer couldn't be determined
+    const fallbackSel = [userSel, opts.modelSel, opts.turnWrapSel].filter(Boolean).join(", ");
+    const fallbackRaw = Array.from(document.querySelectorAll(fallbackSel))
+      .filter((el) => !el.closest("#nexus-agent-root, .nx-fold-box"));
+    const nodes = dedupeTopLevelElements(fallbackRaw);
+    return nodes.map((el) => {
+      // AI 回复必须同时满足：匹配本站 modelTurnSel，且不在 userTurnSel 内
+      const isModel = isModelTurnEl(el);
+      if (!isModel) {
+        return { el, type: "user", text: extractBlockText(el) };
+      }
+      return {
+        el,
+        type: "model",
+        text: extractModelCleanText(el, opts.stripSel),
+      };
+    });
+  }
+
+  // ===== Fold: per-site role selectors（2026-12-03）=====
+  // 每站一组 userTurnSel（用户消息整块）/ modelTurnSel（AI 回复整块）/ listSel（整页消息列表）。
+  // AI 回复判断必须同时满足：匹配 modelTurnSel，且不在 userTurnSel 内。
+  // 选择器来源：DeepSeek / Gemini 为已验证的线上表现；Qwen / Kimi / Z.ai / Duck.ai / AI Studio
+  // 为公开资料调研，未用 DevTools 核实——其中 Kimi / Z.ai / Duck.ai / AI Studio 默认不启用折叠，
+  // 实测通过后再开。不要用 .markdown-prose / .markdown / div[class*='markdown'] 单独当 modelTurnSel。
+  const FOLD_SITE_ADAPTERS = {
+    // DeepSeek：折叠基准站；选择器沿用已验证的线上表现。listSel 未找到，用最近公共祖先兜底。
+    deepseek: {
+      enabled: true,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器
+      userTurnSel: ".ds-message--user, [class*='ds-message--user']",
+      modelTurnSel: ".ds-message",
+      modelSel: ".ds-assistant-message-main-content, [class*='ds-assistant-message'], .ds-message:has(.ds-markdown), .ds-markdown",
+      getMessages: () => collectMessagesByListContainer("deepseek", {
+        userExplicitSel: ".ds-message--user, [class*='ds-message--user'], [class*='user-message'], [class*='chat-message-user']",
+        modelSel: ".ds-assistant-message-main-content, [class*='ds-assistant-message'], .ds-message:has(.ds-markdown), .ds-markdown",
+        turnWrapSel: ".ds-message",
+        stripSel: "[class*='think'], [class*='reasoning'], details, .ds-think-content",
+      }),
+    },
+    // Gemini：model-response / user-query 为页面实际标签；listSel 未找到，用最近公共祖先兜底。
+    gemini: {
+      enabled: true,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器
+      userTurnSel: "user-query, ms-chat-turn[data-turn-role='User']",
+      modelTurnSel: "model-response, ms-chat-turn[data-turn-role='Model']",
+      getMessages: () => {
+        const userPrimary = "user-query, ms-chat-turn[data-turn-role='User']";
+        const modelPrimary = "model-response, ms-chat-turn[data-turn-role='Model']";
+        let raw = Array.from(document.querySelectorAll(`${userPrimary}, ${modelPrimary}`));
+        if (!raw.length) {
+          raw = Array.from(document.querySelectorAll(
+            ".user-query-container, [data-turn-role='User'], [data-test-id='model-response']"
+          ));
+        }
+        if (!raw.length) return [];
+        const nodes = dedupeTopLevelElements(raw);
+        return nodes.map((el) => {
+          const isUser = el.matches("user-query, .user-query-container, [data-turn-role='User']");
+          if (isUser) {
+            return { el, type: "user", text: extractGeminiUserText(el) };
+          }
+          return {
+            el,
+            type: "model",
+            text: extractModelCleanText(el, "model-thoughts, [class*='thought'], message-actions, button, mat-icon"),
+          };
+        });
+      },
+    },
+    // AI Studio：选择器来自公开资料调研（2026-12-03，未用 DevTools 核实）：ms-chat-turn + data-turn-role 区分角色。
+    // 默认不启用折叠，实测通过后再开。
+    aistudio: {
+      enabled: false,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器
+      userTurnSel: "ms-chat-turn:has([data-turn-role='User'])",
+      modelTurnSel: "ms-chat-turn:has([data-turn-role='Model'])",
+      listSel: "ms-autoscroll-container",
+      getMessages: () => {
+        const turns = Array.from(document.querySelectorAll("ms-chat-turn"))
+          .filter((t) => !t.closest("#nexus-agent-root, .nx-fold-box"));
+        if (!turns.length) return [];
+        return turns.map((el) => {
+          const isUser = Boolean(el.querySelector("[data-turn-role='User'], .chat-turn-container.user")) &&
+            !el.querySelector(".chat-turn-container.model, [data-turn-role='Model']");
+          if (isUser) {
+            return { el, type: "user", text: extractBlockText(el) };
+          }
+          return {
+            el,
+            type: "model",
+            text: extractModelCleanText(el, "ms-thought-chunk, [class*='thought'], mat-expansion-panel-header, button, mat-icon, .actions-container"),
+          };
+        });
+      },
+    },
+    // Kimi：选择器来自公开资料调研（2026-12-03，未用 DevTools 核实），需在 kimi.moonshot.cn 下验证。
+    // 默认不启用折叠，实测通过后再开。
+    kimi: {
+      enabled: false,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器（listSel 未找到，用最近公共祖先兜底）
+      userTurnSel: ".segment.segment-user",
+      modelTurnSel: ".segment-container",
+      modelSel: ".markdown-content, .chat-content, div[class*='segment-content'], div[class*='markdown'], div[class*='chatContent'], div[class*='chatSegment']",
+      getMessages: () => collectMessagesByListContainer("kimi", {
+        userExplicitSel: "[class*='user'], [data-role='user'], [data-testid*='user'], [data-testid*='human']",
+        modelSel: ".markdown-content, .chat-content, div[class*='segment-content'], div[class*='markdown'], div[class*='chatContent'], div[class*='chatSegment']",
+        turnWrapSel: "div[data-testid='m-chat-item'], div[class*='chat-item'], div[class*='message-item']",
+        stripSel: "[class*='think'], [class*='thought'], [class*='reasoning'], details, button",
+      }),
+    },
+    // Qwen：选择器来自公开资料调研（2026-12-03，未用 DevTools 核实）：用户整块 .chat-user-message-container，
+    // AI 回复整块 .qwen-chat-message-assistant；listSel 未找到，用最近公共祖先兜底。Qwen 待按验收清单实测。
+    qwen: {
+      enabled: true,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器
+      userTurnSel: ".chat-user-message-container",
+      modelTurnSel: ".qwen-chat-message-assistant",
+      modelSel: ".response-message-content, .response-message-body, .chat-response-message, .response-message, [class*='response-message'], [class*='qwen-markdown'], .chat-assistant, [class*='assistant-message'], [data-role='assistant'], .qwen-chat-message, .markdown-prose",
+      getMessages: () => collectMessagesByListContainer("qwen", {
+        userExplicitSel: "[class*='user-message'], [class*='question-item'], [data-role='user'], [class*='userMessage'], [class*='chat-user']",
+        modelSel: ".response-message-content, .response-message-body, .chat-response-message, .response-message, [class*='response-message'], [class*='qwen-markdown'], .chat-assistant, [class*='assistant-message'], [data-role='assistant'], .qwen-chat-message, .markdown-prose",
+        turnWrapSel: ".chat-message-item, [id^='message-']",
+        stripSel: "[class*='think'], [class*='thought'], [class*='reasoning'], details, button",
+      }),
+    },
+    // Z.ai：userTurnSel 与 listSel 来自公开资料调研（2026-12-03，未用 DevTools 核实）；
+    // modelTurnSel 未在公开资料中找到可靠写法，暂用消息整块包装器，角色区分待实测补齐。默认不启用折叠。
+    zai: {
+      enabled: false,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器
+      userTurnSel: ".chat-user",
+      modelTurnSel: "[id^='message-'], div[class*='message-item']",
+      listSel: "#chat-container",
+      modelSel: "[data-role='assistant'], [class*='assistant-message'], [class*='response-message'], [class*='assistant'], .markdown-prose, div[class*='markdown']",
+      getMessages: () => collectMessagesByListContainer("zai", {
+        userExplicitSel: "[data-role='user'], [class*='user-message'], [class*='userMessage'], [class*='chat-user']",
+        modelSel: "[data-role='assistant'], [class*='assistant-message'], [class*='response-message'], [class*='assistant'], .markdown-prose, div[class*='markdown']",
+        turnWrapSel: "[id^='message-'], div[class*='message-item']",
+        stripSel: "[class*='think'], [class*='thought'], [class*='reasoning'], details, button",
+      }),
+    },
+    // Duck.ai：选择器来自公开资料调研（2026-12-03，未用 DevTools 核实）；listSel 未找到，用最近公共祖先兜底。
+    // 默认不启用折叠，实测通过后再开。
+    duckai: {
+      enabled: false,
+      // 用户消息整块 / AI 回复整块 / 消息列表容器
+      userTurnSel: "div[data-testid='user-message']",
+      modelTurnSel: "[id*='-assistant-message-']",
+      modelSel: "[data-activeresponse], [data-testid*='response'], .markdown, .markdown-content, div[class*='response']",
+      getMessages: () => collectMessagesByListContainer("duckai", {
+        userExplicitSel: "[data-testid*='user'], [data-role='user'], [class*='user-message'], [class*='userMessage']",
+        modelSel: "[data-activeresponse], [data-testid*='response'], .markdown, .markdown-content, div[class*='response']",
+        turnWrapSel: "[data-testid*='chat-message'], [data-testid*='message'], div[class*='chatMessage'], div[class*='message-content']",
+        stripSel: "[class*='think'], [class*='thought'], details, button",
+      }),
+    },
+  };
+  let foldInitialRoundState = { open: false, openSteps: new Set() };
+  let foldScanTimer = null;
+  let foldObserver = null;
+  let foldObserverInitialized = false;
+  let foldIsRendering = false;
+  let foldWasGenerating = false;
+  const foldStepDurationQueue = new Map();
+
+  function recordFoldStepDuration(toolName, args, ms) {
+    try {
+      const sig = `${String(toolName || "")}::${JSON.stringify(args || {})}`;
+      const list = foldStepDurationQueue.get(sig) || [];
+      list.push(Math.max(0, Number(ms) || 0));
+      if (list.length > 20) list.shift();
+      foldStepDurationQueue.set(sig, list);
+    } catch (_) {}
+  }
+
+  function consumeFoldStepDuration(toolName, args) {
+    try {
+      const sig = `${String(toolName || "")}::${JSON.stringify(args || {})}`;
+      const list = foldStepDurationQueue.get(sig);
+      if (list && list.length) {
+        return list.shift();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function formatDurationShort(ms) {
+    if (ms === null || ms === undefined || ms < 0) return "";
+    if (ms < 1000) return `${Math.max(100, Math.round(ms / 100) * 100)}ms`;
+    return `${(ms / 1000).toFixed(1)}s`;
+  }
+
+  function formatTotalDurationText(ms) {
+    if (!ms || ms <= 0) return "";
+    const sec = ms < 1000 ? (ms / 1000).toFixed(1) : String(Math.round(ms / 1000));
+    return t("foldTotalTime").replace("{s}", sec);
+  }
+
+  function getHostThinkingStyle() {
+    try {
+      const selectors = PLATFORM === "gemini"
+        ? ["model-thoughts button", "[class*='thought'] button", "button[aria-label*='thinking' i]"]
+        : PLATFORM === "aistudio"
+          ? ["ms-thought-chunk button", "mat-expansion-panel-header", "[class*='thought']"]
+          : ["[class*='ds-think'] button", "[class*='think-header']", "[class*='reasoning'] button", "[class*='thought']", "[class*='think']"];
+      for (const sel of selectors) {
+        const candidates = document.querySelectorAll(sel);
+        for (const el of candidates) {
+          if (el.closest("#nexus-agent-root, .nx-fold-box")) continue;
+          const txt = (el.textContent || "").trim();
+          if (/Thought|Thinking|思考|Show thinking/i.test(txt)) {
+            const cs = window.getComputedStyle(el);
+            return {
+              fontSize: cs.fontSize || "",
+              color: cs.color || "",
+              lineHeight: cs.lineHeight || "",
+              fontFamily: cs.fontFamily || "",
+            };
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function extractParamSummary(args) {
+    if (!args || typeof args !== "object") return "";
+    const priorityKeys = ["command", "cmd", "path", "file_path", "filePath", "url", "query", "target", "key", "name"];
+    let val = "";
+    for (const k of priorityKeys) {
+      if (typeof args[k] === "string" && args[k].trim()) {
+        val = args[k].trim();
+        break;
+      }
+    }
+    if (!val) {
+      for (const k of Object.keys(args)) {
+        if (typeof args[k] === "string" && args[k].trim()) {
+          val = args[k].trim();
+          break;
+        }
+      }
+    }
+    if (!val) return "";
+    val = val.replace(/\s+/g, " ");
+    return val.length > 60 ? val.slice(0, 60) + "…" : val;
+  }
+
+  function extractCleanResultBody(rawText, isError) {
+    if (!rawText) return "";
+    let text = String(rawText).trim();
+    // If Gemini prepended a truncated preview before the actual header, strip up to the header
+    const allHeaders = [
+      "[WebAgent 2.0 Local MCP Execution Result]",
+      "【WebAgent 2.0 本地 MCP 执行结果反馈】",
+      "【WebAgent 2.0 ローカル MCP 実行結果】",
+      "[WebAgent 2.0 Lokales MCP-Ausführungsergebnis]",
+      "[WebAgent 2.0 Local MCP Execution Error]",
+      "【WebAgent 2.0 本地 MCP 执行错误报告】",
+      "【WebAgent 2.0 ローカル MCP 実行エラー報告】",
+      "[WebAgent 2.0 Lokaler MCP-Ausführungsfehler]",
+    ];
+    for (const h of allHeaders) {
+      const hIdx = text.indexOf(h);
+      if (hIdx > 0 && hIdx < 40) {
+        text = text.slice(hIdx).trim();
+        break;
+      }
+    }
+    // Strip known 4-language headers
+    for (const h of allHeaders) {
+      if (text.startsWith(h)) {
+        text = text.slice(h.length).trim();
+        break;
+      }
+    }
+    // Strip trailing 4-language guidance footers (with or without newlines)
+    const footerMarkers = [
+      "---[Task Status & Guidance]",
+      "---\n[Task Status & Guidance]",
+      "---【任务状态与终结指引】",
+      "---\n【任务状态与终结指引】",
+      "---【タスク完了ガイドライン】",
+      "---\n【タスク完了ガイドライン】",
+      "---[Status & Leitfaden]",
+      "---\n[Status & Leitfaden]",
+      "---(Please adjust tool parameters",
+      "---\n(Please adjust tool parameters",
+      "---（请根据报错调整参数",
+      "---\n（请根据报错调整参数",
+      "---(エラー内容に応じて",
+      "---\n(エラー内容に応じて",
+      "---(Bitte Parameter anpassen",
+      "---\n(Bitte Parameter anpassen",
+    ];
+    for (const fm of footerMarkers) {
+      const idx = text.indexOf(fm);
+      if (idx !== -1) {
+        text = text.slice(0, idx).trim();
+      }
+    }
+    // Also strip inline metadata prefixes if newlines were collapsed
+    text = text.replace(/^(-\s*(Tool|调用工具|実行ツール|Aufgerufenes Werkzeug)\s*:[^\n]*?)(?=-\s*(Status|执行状态|ステータス|Reason|失败原因|失敗理由|Fehlergrund))/i, "");
+    text = text.replace(/^-\s*(Status|执行状态|ステータス)\s*:\s*(Success|成功|Erfolgreich)\s*/i, "");
+    text = text.replace(/^-\s*(Data|返回数据|戻り値|Rückgabedaten|Reason|失败原因|失敗理由|Fehlergrund)\s*:\s*/i, "");
+    // Strip fixed metadata lines (- Tool:, - Status:, - Data:, - Reason: in all 4 languages)
+    const lines = text.split(/\r?\n/);
+    const kept = [];
+    let bodyStarted = false;
+    for (const line of lines) {
+      if (!bodyStarted) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        if (/^-\s*(Tool|调用工具|実行ツール|Aufgerufenes Werkzeug)\s*:/i.test(trimmed)) continue;
+        if (/^-\s*(Status|执行状态|ステータス)\s*:/i.test(trimmed)) continue;
+        const dataMatch = trimmed.match(/^-\s*(Data|返回数据|戻り値|Rückgabedaten|Reason|失败原因|失敗理由|Fehlergrund)\s*:\s*(.*)$/i);
+        if (dataMatch) {
+          bodyStarted = true;
+          if (dataMatch[2] && dataMatch[2].trim()) {
+            kept.push(dataMatch[2].trim());
+          }
+          continue;
+        }
+      }
+      bodyStarted = true;
+      kept.push(line);
+    }
+    let clean = kept.join("\n").trim();
+    // Strip surrounding ```json ... ``` or ``` ... ``` fences
+    const fenceMatch = clean.match(/^```[a-zA-Z0-9_-]*\s*\r?\n([\s\S]*?)\r?\n```\s*$/);
+    if (fenceMatch) {
+      clean = fenceMatch[1].trim();
+    } else {
+      clean = clean.replace(/^```[a-zA-Z0-9_-]*\s*/i, "").replace(/\s*```$/i, "").trim();
+    }
+    return clean || text;
+  }
+
+  function formatToolGroupSummary(steps) {
+    const order = [];
+    const counts = new Map();
+    for (const s of steps) {
+      const name = s.toolName || "tool";
+      if (!counts.has(name)) {
+        order.push(name);
+        counts.set(name, 1);
+      } else {
+        counts.set(name, counts.get(name) + 1);
+      }
+    }
+    return order.map((name) => {
+      const c = counts.get(name);
+      return c > 1 ? `${name} ×${c}` : name;
+    }).join(", ");
+  }
+
+  function getFoldRoundState(anchorEl) {
+    if (!anchorEl) return foldInitialRoundState;
+    let state = foldRoundStateMap.get(anchorEl);
+    if (!state) {
+      state = { open: false, openSteps: new Set() };
+      foldRoundStateMap.set(anchorEl, state);
+    }
+    return state;
+  }
+
+  function createFoldBoxElement(round, state) {
+    const box = document.createElement("div");
+    box.className = "nx-fold-box" + (state.open ? " open" : "");
+    box.setAttribute("data-nx-fold-box", "1");
+    box._nxAnchorEl = round.anchorEl || null;
+    box._nxSignature = round.signature;
+
+    const hostStyle = getHostThinkingStyle();
+    if (hostStyle) {
+      if (hostStyle.fontSize) box.style.setProperty("--nx-fold-font-size", hostStyle.fontSize);
+      if (hostStyle.color) box.style.setProperty("--nx-fold-color", hostStyle.color);
+      if (hostStyle.lineHeight) box.style.setProperty("--nx-fold-line-height", hostStyle.lineHeight);
+      if (hostStyle.fontFamily) box.style.setProperty("--nx-fold-font-family", hostStyle.fontFamily);
+    }
+
+    const header = document.createElement("button");
+    header.type = "button";
+    header.className = "nx-fold-header";
+
+    if (round.isRunning) {
+      const dot = document.createElement("span");
+      dot.className = "nx-fold-dot";
+      header.appendChild(dot);
+    } else {
+      const icon = document.createElement("span");
+      icon.className = "nx-fold-icon";
+      setSafeHTML(icon, nxSvg("layers", "nexus-mini-icon"));
+      header.appendChild(icon);
+    }
+
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "nx-fold-title-text";
+    if (round.isRunning) {
+      titleSpan.textContent = t("foldRunningLine").replace("{tool}", round.activeToolName || "...");
+    } else {
+      const n = round.steps.length;
+      const prefix = (n === 1 ? t("foldDonePrefixSingular") : t("foldDonePrefix")).replace("{n}", String(n));
+      const toolSummary = formatToolGroupSummary(round.steps);
+      let line = `${prefix} · ${toolSummary}`;
+      const totalDurText = formatTotalDurationText(round.totalMs);
+      if (totalDurText) {
+        line += ` · ${totalDurText}`;
+      }
+      titleSpan.textContent = line;
+      if (round.failCount > 0) {
+        const failSpan = document.createElement("span");
+        failSpan.className = "nx-fold-fail-text";
+        failSpan.textContent = ` · ${t("foldFailedSteps").replace("{n}", String(round.failCount))}`;
+        titleSpan.appendChild(failSpan);
+      }
+    }
+
+    const arrow = document.createElement("span");
+    arrow.className = "nx-fold-arrow";
+    setSafeHTML(arrow, '<svg class="nexus-mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
+
+    header.append(titleSpan, arrow);
+    header.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.open = !state.open;
+      box.classList.toggle("open", state.open);
+    });
+
+    const bodyWrap = document.createElement("div");
+    bodyWrap.className = "nx-fold-body-wrap";
+    const bodyInner = document.createElement("div");
+    bodyInner.className = "nx-fold-body-inner";
+    const body = document.createElement("div");
+    body.className = "nx-fold-body";
+
+    round.steps.forEach((step, idx) => {
+      const stepEl = document.createElement("div");
+      // 每步详情默认收起：只有用户点某一步时才把该步加入 openSteps 后展开（各站一致）。
+      stepEl.className = "nx-fold-step" + (state.openSteps.has(idx) ? " open" : "");
+
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "nx-fold-step-row";
+
+      const statusEl = document.createElement("span");
+      statusEl.className = `nx-fold-step-status is-${step.status}`;
+      if (step.status === "error") {
+        statusEl.textContent = "✗";
+      } else if (step.status === "running") {
+        const d = document.createElement("span");
+        d.className = "nx-fold-dot";
+        statusEl.appendChild(d);
+      } else {
+        statusEl.textContent = "✓";
+      }
+
+      const toolSpan = document.createElement("span");
+      toolSpan.className = "nx-fold-step-tool";
+      toolSpan.textContent = step.toolName;
+
+      const summarySpan = document.createElement("span");
+      summarySpan.className = "nx-fold-step-summary";
+      summarySpan.textContent = step.paramSummary || "";
+
+      row.append(statusEl, toolSpan, summarySpan);
+      if (step.durationMs !== null && step.durationMs !== undefined) {
+        const durSpan = document.createElement("span");
+        durSpan.className = "nx-fold-step-dur";
+        durSpan.textContent = formatDurationShort(step.durationMs);
+        row.appendChild(durSpan);
+      }
+
+      row.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state.openSteps.has(idx)) {
+          state.openSteps.delete(idx);
+          stepEl.classList.remove("open");
+        } else {
+          state.openSteps.add(idx);
+          stepEl.classList.add("open");
+        }
+        // 调试：步骤只在点它时展开/收起；console 留一条，验收时凭它确认没有自动展开。
+        try { foldDebugLog("step-toggle", { step: idx, open: state.openSteps.has(idx) }); } catch (_) {}
+      });
+
+      const detail = document.createElement("div");
+      detail.className = "nx-fold-step-detail";
+
+      const topBar = document.createElement("div");
+      topBar.className = "nx-fold-detail-top";
+      const argsLabel = document.createElement("span");
+      argsLabel.className = "nx-fold-detail-label";
+      argsLabel.textContent = step.compactArgs ? t("foldDetailArgs") : (step.status === "error" ? t("foldDetailError") : t("foldDetailResult"));
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "nx-fold-copy-btn";
+      copyBtn.textContent = t("foldCopyRaw");
+      copyBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const rawToCopy = step.resultText || step.rawCallText || step.compactArgs || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(rawToCopy).then(() => {
+            copyBtn.textContent = t("foldCopied");
+            setTimeout(() => { copyBtn.textContent = t("foldCopyRaw"); }, 1500);
+          }).catch(() => {});
+        }
+      });
+      topBar.append(argsLabel, copyBtn);
+      detail.appendChild(topBar);
+
+      if (step.compactArgs) {
+        const argsPre = document.createElement("pre");
+        argsPre.className = "nx-fold-detail-pre";
+        argsPre.textContent = step.compactArgs;
+        detail.appendChild(argsPre);
+
+        const resLabel = document.createElement("div");
+        resLabel.className = "nx-fold-detail-label";
+        resLabel.textContent = step.status === "error" ? t("foldDetailError") : t("foldDetailResult");
+        detail.appendChild(resLabel);
+      }
+
+      const resPre = document.createElement("pre");
+      resPre.className = "nx-fold-detail-pre" + (step.status === "error" ? " is-error" : "");
+      resPre.textContent = step.cleanResult || t("foldNoResultYet");
+      detail.appendChild(resPre);
+
+      stepEl.append(row, detail);
+      body.appendChild(stepEl);
+    });
+
+    bodyInner.appendChild(body);
+    bodyWrap.appendChild(bodyInner);
+    box.append(header, bodyWrap);
+    return box;
+  }
+
+  function unfoldAllProcess() {
+    foldIsRendering = true;
+    try {
+      document.querySelectorAll(".nx-fold-hidden").forEach((el) => {
+        el.classList.remove("nx-fold-hidden");
+        delete el.dataset.nxFolded;
+      });
+      document.querySelectorAll(".nx-fold-box[data-nx-fold-box='1']").forEach((box) => {
+        if (box.parentNode) box.parentNode.removeChild(box);
+      });
+    } catch (_) {
+    } finally {
+      foldIsRendering = false;
+    }
+  }
+
+  // Gemini：找最终回复里装正文的元素，供折叠行“插进正文列”用。
+  // 优先按正文选择器找 prose 容器；找不到就用 findFoldAlignTarget 的内层目标，
+  // 但只接受 div 容器（段落/行内元素不适合当插入锚点）；都没有就返回 null，
+  // 调用方回退到 model-response 前面 + margin 兜底。
+  function findFoldTextElement(modelEl) {
+    if (!modelEl || !modelEl.querySelector) return null;
+    try {
+      const prose = modelEl.querySelector(".markdown-prose, .markdown, [class*='markdown'], .response-content");
+      if (prose && prose.isConnected && prose !== modelEl) return prose;
+      const target = (typeof findFoldAlignTarget === "function" && findFoldAlignTarget(modelEl)) || null;
+      if (target && target !== modelEl && target.isConnected && target.parentNode &&
+          target.tagName && target.tagName.toLowerCase() === "div") return target;
+    } catch (_) {}
+    return null;
+  }
+
+  // 折叠行插到哪：默认（DeepSeek / Qwen 等）插在第一条过程消息的父级内、紧贴它前面——
+  // 这是已验证的基准行为，不要动。Gemini 例外：Gemini 的一轮由一个 .conversation-container
+  // 包着用户气泡 + 全部 model-response，列表层级插入会把折叠行顶到用户气泡上方、页面最左；
+  // 插到 model-response 前面（与其同级）也不够：model-response 的父级仍是整页宽的容器，
+  // 折叠行还是会落在居中正文列之外（第 5 轮改动）。所以 Gemini 现在插进最终回复的正文列里：
+  // 先找最终回复里的正文元素（见 findFoldTextElement），把折叠行插到它前面、与它同父级——
+  // 折叠行天然与正文同列（左缘 = 正文左缘），不再依赖 margin 兜底；找不到正文元素时回退到
+  // model-response 前面，再由 alignFoldBoxToFinal 用 margin 兜底。
+  // 注意：折叠行一旦进入 model-response 子树，扫描读回复文本时要排除它
+  // （见 extractModelCleanText 里对 .nx-fold-box 的剥离），否则它的 Args JSON 会被当成回复文本。
+  // 若最终回复是 ms-chat-turn 包装器，就钻到它里面的 model-response 再找正文元素。
+  function getFoldBoxInsertTarget(firstProcEl, round) {
+    const fallback = { parent: firstProcEl.parentNode, before: firstProcEl };
+    try {
+      if (PLATFORM !== "gemini") return fallback;
+      const finalEl = round && round.finalEl;
+      if (finalEl && finalEl.isConnected) {
+        const modelEl = (finalEl.matches && finalEl.matches("model-response, [data-turn-role='Model']"))
+          ? finalEl
+          : (finalEl.querySelector ? finalEl.querySelector("model-response, [data-turn-role='Model']") : null);
+        if (modelEl && modelEl.isConnected && modelEl.parentNode) {
+          const textEl = findFoldTextElement(modelEl);
+          if (textEl && textEl.isConnected && textEl.parentNode) {
+            return { parent: textEl.parentNode, before: textEl, finalEl: modelEl };
+          }
+          return { parent: modelEl.parentNode, before: modelEl, finalEl: modelEl };
+        }
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+  // Gemini：找最终回复里真正装正文的内层元素。model-response 本身常是通栏满宽的
+  // 容器（左缘在页面最左），直接量它会以为已经对齐；正文实际在里面的窄列里。
+  // 优先按正文选择器找，找不到就扫后代元素挑最合适的，实在没有再回退到量 finalEl 本身。
+  function findFoldAlignTarget(finalEl) {
+    if (!finalEl || !finalEl.querySelectorAll) return finalEl || null;
+    try {
+      const finalRect = finalEl.getBoundingClientRect();
+      if (!finalRect.width) return finalEl;
+      const prose = finalEl.querySelector(".markdown-prose, .markdown, [class*='markdown'], .response-content");
+      if (prose && prose.isConnected) {
+        const pr = prose.getBoundingClientRect();
+        if (pr.width > 0 && pr.height > 0 && pr.width < finalRect.width) return prose;
+      }
+      let best = null;
+      let bestLeft = Infinity;
+      let bestWidth = -1;
+      const all = finalEl.querySelectorAll("*");
+      for (let i = 0; i < all.length; i++) {
+        const el = all[i];
+        if (el.closest && el.closest(".nx-fold-box")) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        if (r.width >= finalRect.width * 0.95) continue;
+        if (r.left <= finalRect.left + 2) continue;
+        if (!(el.textContent || "").trim()) continue;
+        // 取最靠左那一档里最宽的：正文列本身（段落等子元素左缘与列相同，
+        // 宽度不超过列，取最宽即取到列或正文容器本身）。
+        if (r.left < bestLeft - 2 || (Math.abs(r.left - bestLeft) <= 2 && r.width > bestWidth)) {
+          best = el;
+          bestLeft = r.left;
+          bestWidth = r.width;
+        }
+      }
+      return best || finalEl;
+    } catch (_) {
+      return finalEl;
+    }
+  }
+
+  // Gemini：折叠行与最终回复正文左对齐兜底。折叠行和最终回复若不在同一列容器里，
+  // 量最终回复正文内层元素的左缘（见 findFoldAlignTarget），补 margin-left
+  // （并把宽收成和正文一样宽）让两者左对齐。只在新建折叠行时量一次；
+  // 窗口大小变化时由 initFoldProcess 里的 resize 监听重新量
+  // （先清掉旧的内联值再量，避免越量越偏）。
+  // 注意：.nx-fold-box 的样式表里 margin/width 都带 !important，普通内联样式
+  // 会被样式表 !important 压过（量对了也看不见），所以下面用带 important 的
+  // setProperty 写值、removeProperty 清值。
+  function alignFoldBoxToFinal(box, finalEl) {
+    try {
+      if (!box || !finalEl || !finalEl.isConnected || !box.isConnected) return;
+      const targetEl = findFoldAlignTarget(finalEl) || finalEl;
+      box.style.removeProperty("margin-left");
+      box.style.removeProperty("width");
+      const boxRect = box.getBoundingClientRect();
+      const finalRect = finalEl.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      if (!boxRect.width || !targetRect.width) return;
+      const delta = targetRect.left - boxRect.left;
+      let applied = false;
+      if (Math.abs(delta) > 2) {
+        box.style.setProperty("margin-left", delta.toFixed(1) + "px", "important");
+        box.style.setProperty("width", targetRect.width.toFixed(1) + "px", "important");
+        applied = true;
+      }
+      box._nxFinalEl = finalEl;
+      if (foldDebugEnabled()) {
+        foldDebugLog("align", {
+          final: describeFoldNode(finalEl),
+          finalRect: { left: +finalRect.left.toFixed(1), width: +finalRect.width.toFixed(1) },
+          target: describeFoldNode(targetEl),
+          targetRect: { left: +targetRect.left.toFixed(1), width: +targetRect.width.toFixed(1) },
+          delta: +delta.toFixed(1),
+          applied: applied,
+        });
+      }
+    } catch (_) {}
+  }
+  function scanAndFoldProcess(forceRebuild = false) {
+    if (!CONFIG.foldProcess) {
+      unfoldAllProcess();
+      return;
+    }
+
+    const siteAdapter = FOLD_SITE_ADAPTERS[PLATFORM];
+    if (!siteAdapter || !siteAdapter.enabled) return;
+
+    let messages = [];
+    try {
+      messages = siteAdapter.getMessages();
+    } catch (_) {
+      return;
+    }
+    if (!messages || !messages.length) {
+      unfoldAllProcess();
+      return;
+    }
+
+    const isGenerating = (() => {
+      try { return Boolean(currentAdapter && currentAdapter.isGenerating && currentAdapter.isGenerating()); } catch (_) { return false; }
+    })();
+    const hasPendingConfirm = Boolean(pendingConfirmCard && pendingConfirmCard.isConnected);
+    const modelMessages = messages.filter((m) => m.type === "model");
+    const lastModelEl = modelMessages.length ? modelMessages[modelMessages.length - 1].el : null;
+
+    // Group messages into rounds separated by real user questions
+    const rounds = [];
+    let currentRound = {
+      anchorEl: null,
+      finalEl: null,
+      processElements: [],
+      steps: [],
+      isLastRound: false,
+      isRunning: false,
+      failCount: 0,
+      activeToolName: "",
+      signature: "",
+    };
+
+    const pushCurrentRoundIfHasProcess = () => {
+      if (currentRound.processElements.length > 0 || currentRound.steps.length > 0) {
+        rounds.push(currentRound);
+      }
+    };
+
+    const visibleElements = new Set();
+    // 调试开关输出用：每条消息的分类及原因（localStorage webagent_fold_debug=1 时打印）
+    const foldDebugRows = [];
+
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
+      if (msg.type === "user") {
+        if (isInjectedProcessText(msg.text)) {
+          currentRound.processElements.push(msg.el);
+          foldDebugRows.push({ i, type: "injected", reason: "user turn, injected feedback (prefix or ledger)" });
+          const isErr = isInjectedErrorText(msg.text);
+          const lastStep = currentRound.steps[currentRound.steps.length - 1];
+          if (lastStep && lastStep.resultText === null) {
+            lastStep.resultText = msg.text;
+            lastStep.cleanResult = extractCleanResultBody(msg.text, isErr);
+            lastStep.status = isErr ? "error" : "success";
+          } else {
+            currentRound.steps.push({
+              toolName: isErr ? "WebAgent Notice" : "Nexus Context",
+              status: isErr ? "error" : "success",
+              paramSummary: "",
+              compactArgs: "",
+              rawCallText: "",
+              resultText: msg.text,
+              cleanResult: extractCleanResultBody(msg.text, isErr),
+              durationMs: null,
+            });
+          }
+        } else {
+          pushCurrentRoundIfHasProcess();
+          visibleElements.add(msg.el);
+          foldDebugRows.push({ i, type: "user", reason: "real user question" });
+          currentRound = {
+            anchorEl: msg.el,
+            finalEl: null,
+            processElements: [],
+            steps: [],
+            isLastRound: false,
+            isRunning: false,
+            failCount: 0,
+            activeToolName: "",
+            signature: "",
+          };
+        }
+      } else {
+        // Model reply: only treat as streaming if it's the last model reply AND the last message overall
+        const isStreamingThis = isGenerating && msg.el === lastModelEl && i === messages.length - 1;
+        const isPendingConfirmThis = hasPendingConfirm && (
+          msg.el === pendingConfirmReplyEl ||
+          (pendingConfirmReplyEl && msg.el.contains(pendingConfirmReplyEl)) ||
+          Boolean(msg.el.querySelector(".nexus-confirm-card")) ||
+          msg.el === lastModelEl
+        );
+
+        if (isStreamingThis || isPendingConfirmThis) {
+          visibleElements.add(msg.el);
+          // 本轮的最终回复（流式/待确认也算）：Gemini 折叠行就贴在它前面。
+          currentRound.finalEl = msg.el;
+          foldDebugRows.push({ i, type: "final", reason: isStreamingThis ? "streaming model reply" : "awaiting Run/Reject confirmation" });
+          if (isStreamingThis) {
+            currentRound.isRunning = true;
+          }
+          if (isPendingConfirmThis) {
+            currentRound.isRunning = true;
+          }
+          continue;
+        }
+
+        let toolCall = null;
+        try {
+          toolCall = parseToolCallFromReply(msg.text, msg.el);
+        } catch (_) {
+          toolCall = null;
+        }
+
+        if (toolCall && toolCall.tool) {
+          currentRound.processElements.push(msg.el);
+          const argsObj = toolCall.args !== undefined ? toolCall.args : (toolCall.arguments !== undefined ? toolCall.arguments : {});
+          // 优先用 runToolCall 实际执行过的记录（工具名 + 参数）；没有台账记录时才用解析结果
+          const executedCall = matchFoldExecutedCall(toolCall.tool, argsObj);
+          const argsForStep = executedCall ? executedCall.args : argsObj;
+          let compactArgs = "";
+          try {
+            compactArgs = JSON.stringify(argsForStep);
+          } catch (_) {
+            compactArgs = "";
+          }
+          let dur = null;
+          if (msg.el._nxFoldDurationMs !== undefined) {
+            dur = msg.el._nxFoldDurationMs;
+          } else {
+            const popped = consumeFoldStepDuration(toolCall.tool, argsForStep);
+            if (popped !== null) {
+              msg.el._nxFoldDurationMs = popped;
+              dur = popped;
+            }
+          }
+          currentRound.steps.push({
+            toolName: String(toolCall.tool),
+            status: "running",
+            paramSummary: extractParamSummary(argsForStep),
+            compactArgs,
+            rawCallText: msg.text,
+            resultText: null,
+            cleanResult: "",
+            durationMs: dur,
+          });
+          foldDebugRows.push({ i, type: "process", reason: "tool call " + toolCall.tool + (executedCall ? " (matched executed record)" : " (parsed from reply)") });
+        } else {
+          visibleElements.add(msg.el);
+          // 本轮的最终回复：Gemini 折叠行就贴在它前面。
+          currentRound.finalEl = msg.el;
+          foldDebugRows.push({ i, type: "final", reason: "model reply, no tool call" });
+        }
+      }
+    }
+    pushCurrentRoundIfHasProcess();
+
+    // 调试开关：输出本次扫描的站点、listContainer 与每条消息的分类及原因
+    try {
+      if (foldDebugEnabled()) {
+        const debugListContainer = cachedSiteListContainers[PLATFORM];
+        foldDebugLog("scan", {
+          site: PLATFORM,
+          listContainer: debugListContainer ? describeFoldNode(debugListContainer) : "none (custom adapter / fallback)",
+          messages: foldDebugRows,
+          rounds: rounds.map((r) => ({ anchor: describeFoldNode(r.anchorEl), final: describeFoldNode(r.finalEl), steps: r.steps.length })),
+        });
+      }
+    } catch (_) {}
+
+    // Finalize round statuses & signatures
+    rounds.forEach((round, idx) => {
+      round.isLastRound = idx === rounds.length - 1;
+      let failCount = 0;
+      let totalMs = 0;
+      let hasOpenStep = false;
+      let latestTool = "";
+      round.steps.forEach((step) => {
+        if (step.durationMs) totalMs += step.durationMs;
+        if (step.status === "error") failCount++;
+        if (step.status === "running") {
+          // 执行中的步骤：模型已停更不代表执行结束；只要该工具仍在执行中（runToolCall 已登记、回调未回），
+          // 就保持 running，折叠行显示“正在执行 {tool}…”，而不是误写“已执行 N 步”。
+          const stepSig = step.toolName + "::" + (step.compactArgs || "{}");
+          const stepInFlight = foldInFlightToolSigs.has(stepSig) || foldInFlightToolSigs.size > 0;
+          if (round.isLastRound && (isGenerating || hasPendingConfirm || round.isRunning || stepInFlight)) {
+            hasOpenStep = true;
+            latestTool = step.toolName;
+          } else {
+            // Historical or completed round without trailing injected message
+            step.status = "success";
+          }
+        }
+      });
+      round.failCount = failCount;
+      round.totalMs = totalMs;
+      round.isRunning = round.isLastRound && (isGenerating || hasPendingConfirm || hasOpenStep || round.isRunning);
+      round.activeToolName = latestTool || (round.steps.length ? round.steps[round.steps.length - 1].toolName : "");
+      round.signature = [
+        CONFIG.language,
+        round.steps.length,
+        round.failCount,
+        round.totalMs,
+        round.isRunning ? "1" : "0",
+        round.activeToolName,
+        round.steps.map((s) => `${s.toolName}:${s.status}:${(s.resultText || "").length}:${s.durationMs || ""}`).join("|"),
+      ].join("::");
+    });
+
+    foldIsRendering = true;
+    try {
+      // 1. Unhide any element that should be visible
+      document.querySelectorAll(".nx-fold-hidden").forEach((el) => {
+        if (visibleElements.has(el) || !rounds.some((r) => r.processElements.includes(el))) {
+          el.classList.remove("nx-fold-hidden");
+          delete el.dataset.nxFolded;
+        }
+      });
+
+      // 2. Hide process elements and insert/update fold boxes
+      const activeBoxes = new Set();
+      rounds.forEach((round) => {
+        const firstProcEl = round.processElements[0];
+        if (!firstProcEl || !firstProcEl.parentNode) return;
+
+        round.processElements.forEach((el) => {
+          el.classList.add("nx-fold-hidden");
+          el.dataset.nxFolded = "1";
+        });
+
+        const state = getFoldRoundState(round.anchorEl);
+        const insertTarget = getFoldBoxInsertTarget(firstProcEl, round);
+        if (!insertTarget.parent) return;
+        let existingBox = insertTarget.before && insertTarget.before.previousElementSibling;
+        if (existingBox && existingBox.matches && existingBox.matches(".nx-fold-box[data-nx-fold-box='1']")) {
+          if (!forceRebuild && existingBox._nxSignature === round.signature && existingBox._nxAnchorEl === (round.anchorEl || null)) {
+            activeBoxes.add(existingBox);
+            return;
+          }
+          const newBox = createFoldBoxElement(round, state);
+          existingBox.parentNode.replaceChild(newBox, existingBox);
+          activeBoxes.add(newBox);
+          if (PLATFORM === "gemini") alignFoldBoxToFinal(newBox, insertTarget.finalEl || round.finalEl);
+        } else {
+          const newBox = createFoldBoxElement(round, state);
+          insertTarget.parent.insertBefore(newBox, insertTarget.before);
+          activeBoxes.add(newBox);
+          if (PLATFORM === "gemini") alignFoldBoxToFinal(newBox, insertTarget.finalEl || round.finalEl);
+        }
+      });
+
+      // 3. Remove any orphaned fold boxes
+      document.querySelectorAll(".nx-fold-box[data-nx-fold-box='1']").forEach((box) => {
+        if (!activeBoxes.has(box) && box.parentNode) {
+          box.parentNode.removeChild(box);
+        }
+      });
+
+      // 4. On Gemini, hide empty .conversation-container wrappers whose children are all folded
+      if (PLATFORM === "gemini") {
+        document.querySelectorAll(".conversation-container").forEach((cc) => {
+          if (cc.querySelector(".nx-fold-box")) {
+            cc.classList.remove("nx-fold-hidden");
+            delete cc.dataset.nxFolded;
+            return;
+          }
+          const turns = cc.querySelectorAll("user-query, model-response");
+          if (turns.length > 0 && Array.from(turns).every((tEl) => tEl.dataset.nxFolded === "1")) {
+            cc.classList.add("nx-fold-hidden");
+            cc.dataset.nxFolded = "1";
+          } else {
+            cc.classList.remove("nx-fold-hidden");
+            delete cc.dataset.nxFolded;
+          }
+        });
+      }
+    } catch (_) {
+    } finally {
+      foldIsRendering = false;
+    }
+  }
+
+  function scheduleFoldScan(delayMs = 200, forceRebuild = false) {
+    if (foldScanTimer) clearTimeout(foldScanTimer);
+    foldScanTimer = setTimeout(() => {
+      foldScanTimer = null;
+      scanAndFoldProcess(forceRebuild);
+    }, delayMs);
+  }
+
+  function applyFoldProcessState() {
+    const box = drawerEl ? drawerEl.querySelector("#nexus-cfg-fold-process") : null;
+    if (box) box.checked = Boolean(CONFIG.foldProcess);
+    if (CONFIG.foldProcess) {
+      scanAndFoldProcess(true);
+    } else {
+      unfoldAllProcess();
+    }
+  }
+
+  function tryFastHideInjectedNode(node) {
+    if (!CONFIG.foldProcess || !node) return false;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || el.nodeType !== 1) return false;
+    if (el.closest("#nexus-agent-root, .nx-fold-box, .nexus-confirm-card, textarea, input, [contenteditable='true'], rich-textarea, ms-prompt-box")) {
+      return false;
+    }
+    if (el.querySelector && el.querySelector("textarea, input, [contenteditable='true'], rich-textarea, ms-prompt-box")) {
+      return false;
+    }
+    if (PLATFORM === "gemini") {
+      const uq = el.matches("user-query, .user-query-container, [data-turn-role='User']")
+        ? el
+        : el.closest("user-query, .user-query-container, [data-turn-role='User']");
+      if (!uq) return false;
+      const txt = extractGeminiUserText(uq);
+      if (isInjectedProcessText(txt)) {
+        uq.classList.add("nx-fold-hidden");
+        uq.dataset.nxFolded = "1";
+        return true;
+      }
+      return false;
+    }
+    // Generic fast-hide for all list-container-based sites (deepseek, qwen, kimi, zai, duckai, aistudio)
+    const siteCfg = FOLD_SITE_ADAPTERS[PLATFORM];
+    const modelCheckSel = (siteCfg && siteCfg.modelSel) || ".ds-markdown, .ds-assistant-message-main-content";
+    // 注意：这里不再因为节点含 modelCheckSel 就拒绝隐藏——注入以前缀判断为准（见本函数末尾的最终检查），
+    // 否则 Qwen 上带 .markdown-prose 的注入消息永远藏不住。
+    if (PLATFORM === "aistudio") {
+      const turn = el.closest("ms-chat-turn");
+      if (!turn || turn.querySelector(".chat-turn-container.model, [data-turn-role='Model']")) return false;
+      if (!isInjectedProcessText(extractBlockText(turn))) return false;
+      turn.classList.add("nx-fold-hidden");
+      turn.dataset.nxFolded = "1";
+      return true;
+    }
+    const listContainer = cachedSiteListContainers[PLATFORM];
+    let msgEl = null;
+    if (listContainer && listContainer.isConnected && listContainer.contains(el)) {
+      let cur = el;
+      while (cur && cur.parentElement !== listContainer) {
+        cur = cur.parentElement;
+      }
+      if (cur && cur.parentElement === listContainer) {
+        msgEl = cur;
+      }
+    }
+    if (!msgEl) {
+      const txt = (el.textContent || "").trim();
+      if (!isInjectedProcessText(txt)) return false;
+      msgEl = el.closest(".ds-message, .chat-message-item, [id^='message-']") || el;
+      if (msgEl === el) {
+        let cur = el.parentElement;
+        while (cur && cur !== document.body) {
+          if (cur.querySelector(`${modelCheckSel}, textarea, [contenteditable='true']`)) {
+            break;
+          }
+          if ((cur.textContent || "").trim() === txt) {
+            msgEl = cur;
+            cur = cur.parentElement;
+          } else {
+            break;
+          }
+        }
+      }
+    }
+    if (!msgEl || !isInjectedProcessText((msgEl.textContent || "").trim())) return false;
+    // 前缀已判定为注入：只有当这条消息本身就是 AI 回复整块时才不隐藏
+    // （模型原样复述反馈头的极少数情况）；仅含 markdown 子节点不再成为拒绝理由。
+    if (isModelTurnEl(msgEl)) return false;
+    if (msgEl.querySelector && msgEl.querySelector("textarea, [contenteditable='true']")) {
+      return false;
+    }
+    msgEl.classList.add("nx-fold-hidden");
+    msgEl.dataset.nxFolded = "1";
+    return true;
+  }
+
+  function initFoldProcess() {
+    if (foldObserverInitialized) return;
+    foldObserverInitialized = true;
+    // 注入记账：从 chrome.storage.local 恢复本会话的已注入反馈哈希（F5 后兜底识别仍有效）
+    try { if (typeof hydrateFoldInjectedLedger === "function") hydrateFoldInjectedLedger(); } catch (_) {}
+
+    const siteAdapter = FOLD_SITE_ADAPTERS[PLATFORM];
+    if (!siteAdapter || !siteAdapter.enabled) return;
+
+    const target = document.body || document.documentElement;
+    if (target && typeof MutationObserver === "function") {
+      foldObserver = new MutationObserver((mutations) => {
+        if (foldIsRendering) return;
+        let relevant = false;
+        let fastHid = false;
+        for (const m of mutations) {
+          const tNode = m.target;
+          const tEl = tNode && (tNode.nodeType === 1 ? tNode : tNode.parentElement);
+          if (!tEl || (tEl.closest && (tEl.closest("#nexus-agent-root") || tEl.closest(".nx-fold-box") || tEl.closest(".nexus-confirm-card")))) {
+            continue;
+          }
+          relevant = true;
+          if (m.type === "characterData") {
+            if (tryFastHideInjectedNode(tEl)) fastHid = true;
+          }
+          if (m.addedNodes && m.addedNodes.length) {
+            for (const added of m.addedNodes) {
+              if (tryFastHideInjectedNode(added)) fastHid = true;
+            }
+          }
+        }
+        if (!relevant) return;
+
+        const genNow = (() => {
+          try { return Boolean(currentAdapter && currentAdapter.isGenerating && currentAdapter.isGenerating()); } catch (_) { return false; }
+        })();
+        if (fastHid) {
+          foldWasGenerating = genNow;
+          scheduleFoldScan(50);
+        } else if (foldWasGenerating && !genNow) {
+          foldWasGenerating = false;
+          scheduleFoldScan(120);
+        } else {
+          foldWasGenerating = genNow;
+          scheduleFoldScan(200);
+        }
+      });
+      foldObserver.observe(target, { childList: true, subtree: true, characterData: true });
+    }
+
+    // Re-scan on SPA route changes / history session switches
+    const onRouteChange = () => {
+      scheduleFoldScan(250);
+      setTimeout(() => {
+        if (CONFIG.foldProcess) scanAndFoldProcess();
+      }, 900);
+    };
+    window.addEventListener("popstate", onRouteChange);
+    window.addEventListener("hashchange", onRouteChange);
+    try {
+      const origPush = history.pushState;
+      const origReplace = history.replaceState;
+      if (typeof origPush === "function") {
+        history.pushState = function (...args) {
+          const res = origPush.apply(this, args);
+          onRouteChange();
+          return res;
+        };
+      }
+      if (typeof origReplace === "function") {
+        history.replaceState = function (...args) {
+          const res = origReplace.apply(this, args);
+          onRouteChange();
+          return res;
+        };
+      }
+    } catch (_) {}
+
+    // 窗口大小变化时重对齐 Gemini 折叠行（居中列宽度会变；先清旧值再量）
+    let foldResizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (foldResizeTimer) clearTimeout(foldResizeTimer);
+      foldResizeTimer = setTimeout(() => {
+        foldResizeTimer = null;
+        try {
+          document.querySelectorAll(".nx-fold-box[data-nx-fold-box='1']").forEach((box) => {
+            if (box._nxFinalEl) alignFoldBoxToFinal(box, box._nxFinalEl);
+          });
+        } catch (_) {}
+      }, 200);
+    });
+
+    // Initial scan on load / refresh
+    scheduleFoldScan(300);
+  }
+
   // =========================================================================
   // 10. 初始化启动与多阶段挂载守护
   // =========================================================================
@@ -8375,6 +10419,7 @@ ${stepsText}
       injectThemeStyles();
       createAgentUI();
       applyLanguageUI();
+      initFoldProcess();
       pingNexus();
       fetchNexusSkills();
       startReActLoop();
@@ -8416,6 +10461,7 @@ ${stepsText}
             ["autoRetry", "webagent_auto_retry_rate_limit"],
             ["reviewSafeMode", "webagent_review_safe_mode"],
             ["silentMemory", "webagent_silent_memory"],
+            ["foldProcess", "webagent_fold_process"],
           ];
           bools.forEach(([k, sk]) => {
             const v = pick(k, sk);
@@ -8424,6 +10470,7 @@ ${stepsText}
           const ws = pick("workspace", "webagent_workspace_dir");
           if (typeof ws === "string") CONFIG.workspace = ws;
           applyLanguageUI();
+          if (typeof applyFoldProcessState === "function") applyFoldProcessState();
         }
       }
       if (sendResponse) sendResponse({ status: "ok" });

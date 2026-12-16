@@ -1,0 +1,73 @@
+@import './theme.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+.drag-region { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+input, select {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--border-strong); }
+
+@keyframes nexbr-breathing {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.65); }
+}
+.nexbr-dot-running { animation: nexbr-breathing 1.1s ease-in-out infinite; }
+textarea {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+textarea:focus { border-color: var(--border-strong); }
+
+/* layered hover / controls */
+.nexbr-btn { transition: background-color .15s ease, transform .1s ease; }
+.nexbr-btn:hover { background: var(--bg-hover); }
+.nexbr-row { transition: background-color .15s ease; }
+.nexbr-row:hover { background: var(--bg-hover); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+::selection { background: var(--bg-selected); color: var(--text-primary); }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 2px var(--bg-selected); }
+input[type="range"].nexbr-range {
+  -webkit-appearance: none; appearance: none;
+  height: 20px; padding: 0; border: none; background: transparent; cursor: pointer;
+}
+input[type="range"].nexbr-range::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px; background: var(--bg-selected);
+  border: 1px solid var(--border-subtle);
+}
+input[type="range"].nexbr-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-top: -6px; border-radius: 999px;
+  background: var(--btn-primary-bg); border: 1px solid var(--border-strong);
+  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+}
+input[type="range"].nexbr-range:focus { box-shadow: none; }
