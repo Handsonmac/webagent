@@ -164,6 +164,7 @@ export default function App() {
   const [renameText, setRenameText] = useState('');
   const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
   const [promptMsg, setPromptMsg] = useState('');
+  useEffect(() => { if (!promptMsg) return; const t = setTimeout(() => setPromptMsg(''), 2000); return () => clearTimeout(t); }, [promptMsg]);
   const [openProviderId, setOpenProviderId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState('');
   const [toastVisible, setToastVisible] = useState(false);

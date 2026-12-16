@@ -81,7 +81,9 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "maintainer": "ysunyang4 <ysunyang4@users.noreply.github.com>",
+      "synopsis": "Nexbr multi-account web AI shell with WebAgent injection"
     }
   },
   "dependencies": {
@@ -117,11 +119,15 @@
     "pack:mac": "pnpm run build && electron-builder --mac",
     "pack:linux": "pnpm run build && electron-builder --linux"
   },
-  "version": "0.3.5",
+  "version": "0.3.6",
   "pnpm": {
     "onlyBuiltDependencies": [
       "electron",
       "esbuild"
     ]
+  },
+  "author": {
+    "name": "ysunyang4",
+    "email": "ysunyang4@users.noreply.github.com"
   }
 }
