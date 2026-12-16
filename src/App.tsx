@@ -1124,14 +1124,14 @@ export default function App() {
             className="flex h-full w-[300px] flex-col"
             style={{ background: 'var(--bg-sidebar)', borderLeft: panelOpen ? '1px solid var(--border-subtle)' : 'none' }}
           >
-            <aside data-nexbr-right-panel className="min-h-0 flex-1 overflow-y-auto">
+            <aside data-nexbr-right-panel className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <div className="flex h-11 shrink-0 items-center justify-between px-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                 <span className="text-[13px] font-semibold">webagent</span>
                 <button className={iconBtn} style={{ color: 'var(--text-secondary)' }} title={t('收起右面板')} onClick={togglePanel}>
                   <PanelRightClose size={16} />
                 </button>
               </div>
-              <div className="px-3 pb-4">
+              <div data-nexbr-switches className="min-h-0 flex-1 overflow-y-auto px-3 pb-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                 <SettingsRow label={t('提示词注入')} hint={t('关则禁止注入')}><Toggle value={snap.settings.promptInjectEnabled} onChange={(v) => void window.nexLite.updateSettings({ promptInjectEnabled: v }).then(setSnap)} /></SettingsRow>
                 <SettingsRow label={t('自动执行')} hint={t('开：直接执行 · 关：卡片待确认')}><Toggle value={snap.settings.autoExecute} onChange={(v) => void window.nexLite.updateSettings({ autoExecute: v }).then(setSnap)} /></SettingsRow>
                 <SettingsRow label={t('静默记忆')} hint={t('隐藏 memory_set 代码块')}><Toggle value={snap.settings.silentMemory} onChange={(v) => void window.nexLite.updateSettings({ silentMemory: v }).then(setSnap)} /></SettingsRow>
@@ -1152,6 +1152,8 @@ export default function App() {
                   </span>
                 </SettingsRow>
                 <SettingsRow label={t('危险操作确认')} hint={t('删除/推送等先确认')}><Toggle value={snap.settings.confirmDangerous} onChange={(v) => void window.nexLite.updateSettings({ confirmDangerous: v }).then(setSnap)} /></SettingsRow>
+</div>
+              <div data-nexbr-exec-panel className="shrink-0 px-3 pb-3 pt-3">
 {(() => {
                   const cards = snap.execCards || [];
                   const pending = cards.filter((c) => c.state === 'confirm').length;
@@ -1161,7 +1163,7 @@ export default function App() {
                     <div className="flex h-9 shrink-0 items-center justify-between gap-2 px-2.5" style={{ borderBottom: execPanelOpen ? '1px solid var(--border-subtle)' : 'none' }}>
                       <span className="flex min-w-0 items-center text-[12px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
                         {t('AI 请求执行工具')}
-                        {pending > 0 && <span data-nexbr-pending-badge className="ml-2 shrink-0 rounded-full px-1.5 py-0.5 text-[11px]" style={{ background: 'var(--warning)', color: '#111' }}>{t('{0} 待确认', pending)}</span>}
+                        {pending > 0 && <span data-nexbr-pending-badge className="ml-2 shrink-0 rounded-full px-1.5 py-0.5 text-[11px]" style={{ background: 'var(--warning)', color: 'var(--btn-primary-text)' }}>{t('{0} 待确认', pending)}</span>}
                       </span>
                       <span className="flex shrink-0 items-center gap-1">
                         <button
@@ -1184,7 +1186,7 @@ export default function App() {
                       </span>
                     </div>
                     {execPanelOpen && (
-                      <div ref={execListRef} data-nexbr-exec-cards className="space-y-2 overflow-y-auto p-2" style={{ height: 320 }}>
+                      <div ref={execListRef} data-nexbr-exec-cards className="space-y-2 overflow-y-auto p-2" style={{ height: cards.length === 0 ? '48px' : 'min(180px, 24vh)' }}>
                         {cards.length === 0 && <div className="flex h-full items-center justify-center text-[12px]" style={{ color: 'var(--text-tertiary)' }}>{t('暂无执行记录')}</div>}
     {(snap.execCards || []).slice(0, 20).map((card) => (
                           <div key={card.id} className="rounded-lg p-2.5 text-[12px]" style={{ background: 'var(--bg-surface-raised)', border: '1px solid var(--border-subtle)' }}>
@@ -1198,7 +1200,7 @@ export default function App() {
                             {card.resultSummary && <div className="mt-1 break-all text-[11px] leading-4" style={{ color: 'var(--text-tertiary)' }}>{card.resultSummary}</div>}
                             {card.state === 'confirm' && (
                               <div className="mt-2 flex gap-2">
-                                <button className="flex-1 rounded-md py-1.5 text-[12px] font-medium" style={{ background: 'var(--text-primary)', color: 'var(--bg-base)' }} onClick={() => { void window.nexLite.respondExecConfirm(card.id, true); setConfirmReq((c) => (c && c.id === card.id ? null : c)); }}>{t('执行')}</button>
+                                <button className="flex-1 rounded-md py-1.5 text-[12px] font-medium" style={{ background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)' }} onClick={() => { void window.nexLite.respondExecConfirm(card.id, true); setConfirmReq((c) => (c && c.id === card.id ? null : c)); }}>{t('执行')}</button>
                                 <button className="flex-1 rounded-md py-1.5 text-[12px]" style={{ border: '1px solid var(--border-default)', color: 'var(--text-secondary)' }} onClick={() => { void window.nexLite.respondExecConfirm(card.id, false); setConfirmReq((c) => (c && c.id === card.id ? null : c)); }}>{t('拒绝')}</button>
                               </div>
                             )}
@@ -1209,7 +1211,8 @@ export default function App() {
                   </div>
                   );
                 })()}
-                <div className="mt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                </div>
+            <div data-nexbr-about className="shrink-0 px-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
                   <button
                     className="flex w-full items-center justify-between py-2.5 text-left text-[13px] font-medium"
                     style={{ color: 'var(--text-secondary)' }}
@@ -1226,7 +1229,6 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              </div>
             </aside>
             {panelOpen && toolbar}
           </div>

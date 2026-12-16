@@ -44,7 +44,12 @@ let cachedScript: string | null = null;
 function loadContentScript(): string | null {
   if (cachedScript) return cachedScript;
   const candidates = app.isPackaged
-    ? [path.join(process.resourcesPath, 'webagent', 'content.js')]
+    ? [
+        path.join(process.resourcesPath, 'webagent', 'content.js'),
+        path.join(process.resourcesPath, 'app.asar.unpacked', 'electron', 'webagent', 'content.js'),
+        path.join(__dirname, '..', 'electron', 'webagent', 'content.js'),
+        path.join(__dirname, 'webagent', 'content.js')
+      ]
     : [
         path.join(__dirname, '..', '..', 'electron', 'webagent', 'content.js'),
         path.join(__dirname, 'webagent', 'content.js')

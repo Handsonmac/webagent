@@ -678,6 +678,7 @@ function injectIntoView(account: AccountSlot, view: WebContentsView): void {
     console.log('[Nexbr] inject result', account.id, ok);
     injectViewInFlight.delete(account.id);
     if (ok) { injectedSlots.add(account.id); setSlotExec(account.id, 'idle', 'WebAgent 已注入', { notify: false }); }
+    else if (isWebAgentTarget(account.providerId, view.webContents.getURL())) setSlotExec(account.id, 'failed', mt('WebAgent 注入失败：content.js 未加载，命令不会执行'));
   }).catch(() => injectViewInFlight.delete(account.id));
 }
 
@@ -1052,10 +1053,10 @@ function activateAccount(accountId: string): void {
   const view = getOrCreateView(account);
   saveState();
   layoutActiveView();
-  // Injection providers always start built-in on activation; a manual
-  // globe toggle earlier in the session must not stick across slot switches
-  // or restarts (real Chrome has no content.js, commands would never run).
-  if (isInjectionProvider(account.id)) chromeModeOverride.delete(account.id);
+  // Manual globe choice sticks for the session: activation (including
+  // re-selecting the same slot) must not silently clear it back to
+  // built-in. Default (no manual choice) still keeps injection providers
+  // built-in via wantRealChrome; webagent click auto-detaches to inject.
   applyChromeMode(account);
   // Restore only after the view is attached/laid out, else scrollTo/fills no-op.
   if (slotUi.has(account.id) || pendingUiSaves.has(account.id)) {
