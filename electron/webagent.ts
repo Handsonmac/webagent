@@ -133,6 +133,7 @@ ${confirmAnchor}`
       );
     }
   }
+  out = out.replace('getInput: () => document.querySelector("textarea#chat-input, textarea")', 'getInput: () => document.querySelector("textarea#chat-input") || Array.from(document.querySelectorAll("textarea")).find((t) => !t.closest("#nexus-agent-root")) || null, // __nexbrDeepseekInput');
   const sigAnchor = '  let lastHandledMessageSignature = "";';
   if (out.includes(sigAnchor) && !out.includes('__nexbrResetScan')) {
     out = out.replace(sigAnchor, sigAnchor + '\n  window.__nexbrResetScan = function () { lastHandledMessageSignature = ""; }; // __nexbrResetScan: settings toggle rescans existing code blocks');

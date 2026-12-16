@@ -183,6 +183,12 @@ async function attachRealChrome(account: AccountSlot): Promise<boolean> {
     res = { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
   if (res.ok) {
+    // Race guard: user may have switched slot / cut back while Chrome was
+    // attaching. Never embed over a different active slot.
+    if (state.activeAccountId !== account.id || !wantRealChrome(account.id)) {
+      void chromeHost.hideAllExcept(new Set());
+      return false;
+    }
     chromeEmbeddedId = account.id;
     layoutActiveView();
     syncChromeBounds();
@@ -194,14 +200,43 @@ async function attachRealChrome(account: AccountSlot): Promise<boolean> {
   broadcast();
   return false;
 }
+// After returning to the built-in webview, content.js must be (re)injected
+// and existing nexus code blocks rescanned: while real Chrome covered the
+// slot nothing scanned them, and a bare cut-back used to leave them dead.
+function rescanSlot(account: AccountSlot): void {
+  const view = viewPool.get(account.id);
+  if (view && !view.webContents.isDestroyed()) injectIntoView(account, view);
+  for (const delay of [600, 1800, 3500]) {
+    setTimeout(() => {
+      if (chromeEmbeddedId === account.id) return;
+      const v = viewPool.get(account.id);
+      if (v && !v.webContents.isDestroyed()) {
+        void v.webContents
+          .executeJavaScript('try{window.__nexbrResetScan&&window.__nexbrResetScan()}catch(e){}')
+          .catch(() => undefined);
+      }
+    }, delay);
+  }
+}
+function detachRealChrome(account: AccountSlot): void {
+  chromeModeOverride.set(account.id, false);
+  if (chromeEmbeddedId === account.id) chromeEmbeddedId = null;
+  void chromeHost.hideAllExcept(new Set());
+  layoutActiveView();
+  broadcast();
+  if (isInjectionProvider(account.id)) rescanSlot(account);
+}
 function applyChromeMode(account: AccountSlot): void {
   if (wantRealChrome(account.id)) {
     if (chromeEmbeddedId !== account.id) void attachRealChrome(account);
-  } else if (chromeEmbeddedId === account.id) {
-    chromeEmbeddedId = null;
-    void chromeHost.hideAllExcept(new Set());
+  } else {
+    if (chromeEmbeddedId !== null) {
+      chromeEmbeddedId = null;
+      void chromeHost.hideAllExcept(new Set());
+    }
     layoutActiveView();
     broadcast();
+    if (isInjectionProvider(account.id)) rescanSlot(account);
   }
 }
 const injectedSlots = new Set<string>();
@@ -1017,6 +1052,10 @@ function activateAccount(accountId: string): void {
   const view = getOrCreateView(account);
   saveState();
   layoutActiveView();
+  // Injection providers always start built-in on activation; a manual
+  // globe toggle earlier in the session must not stick across slot switches
+  // or restarts (real Chrome has no content.js, commands would never run).
+  if (isInjectionProvider(account.id)) chromeModeOverride.delete(account.id);
   applyChromeMode(account);
   // Restore only after the view is attached/laid out, else scrollTo/fills no-op.
   if (slotUi.has(account.id) || pendingUiSaves.has(account.id)) {
@@ -1089,7 +1128,14 @@ async function injectPromptInner(text: string, autoSend?: boolean): Promise<{ ok
   const provider = providerById(account.providerId);
   if (!provider) return { ok: false, error: mt('未知平台') };
   if (chromeEmbeddedId === account.id) {
-    return { ok: false, error: mt('真 Chrome 模式下无法注入，请切回内置浏览器') };
+    if (isInjectionProvider(account.id)) {
+      // Clicking webagent means "inject": auto-return to the built-in
+      // webview instead of erroring, then continue with the injection.
+      detachRealChrome(account);
+      await new Promise((r) => setTimeout(r, 400));
+    } else {
+      return { ok: false, error: mt('真 Chrome 模式下无法注入，请切回内置浏览器') };
+    }
   }
   const view = getOrCreateView(account);
   for (let i = 0; i < 40; i++) {
@@ -1349,9 +1395,7 @@ function registerIpc(): void {
         if (ok) setExecStatus(isInjectionProvider(account.id) ? 'failed' : 'idle', isInjectionProvider(account.id) ? mt('真 Chrome 模式下 WebAgent 注入不生效，命令不会执行；点地球切回内置浏览器') : mt('真 Chrome 已嵌入，Google 登录用这个'));
         else chromeModeOverride.set(account.id, false);
       } else {
-        chromeEmbeddedId = null;
-        await chromeHost.hideAllExcept(new Set());
-        layoutActiveView();
+        detachRealChrome(account);
         setExecStatus('idle', mt('已切回内置浏览器'));
       }
     } catch (e) {
