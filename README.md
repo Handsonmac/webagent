@@ -53,8 +53,6 @@ The original WebAgent browser extension (2.0.7) is no longer maintained. Its cod
 
 Thanks to the LINUX DO community for its welcoming space for technical discussion and support for open-source sharing.
 
-Thanks to AtomGit for hosting a mirror of WebCodex in China, making it easier for users in mainland China to access the project and find its releases.
-
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE).
