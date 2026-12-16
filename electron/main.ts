@@ -1152,26 +1152,43 @@ async function injectPromptInner(text: string, autoSend?: boolean): Promise<{ ok
       if (!autoSend) return { ok: true };
       const frag = text.trim().slice(0, 24);
       const sent = () => {
+        // React may replace the composer node on send: the captured el is
+        // detached and still holds the protocol text, so readVal() alone
+        // never clears. Detached editor or a fresh empty composer = sent.
+        if (!document.contains(el)) return true;
         if (readVal().trim().length === 0) return true;
+        const fresh = pickEditor();
+        if (fresh && fresh !== el && (fresh.tagName === 'TEXTAREA' || fresh.tagName === 'INPUT' ? fresh.value : fresh.innerText || '').trim().length === 0) return true;
         const body = document.body ? document.body.innerText : '';
-        // Must be a NEW occurrence beyond pre-fill count; old check
-        // (split>2) false-positived when protocol was already in chat,
-        // so retries re-sent the full protocol repeatedly.
-        return frag.length > 0 && (body.split(frag).length - 1) > fragCountBefore + 1;
+        // Textarea value is NOT in body.innerText, so a sent message adds
+        // exactly ONE occurrence. The old >before+1 check never passed,
+        // the retry click then hit the just-sent message's edit icon
+        // (global div[role=button] selector) and opened edit mode.
+        return frag.length > 0 && (body.split(frag).length - 1) > fragCountBefore;
       };
       const findSend = () => {
+        // Composer-scoped only: never a global first-match, which on
+        // DeepSeek is a message action (edit/copy) div[role=button].
+        let scope = el;
+        for (let depth = 0; depth < 6 && scope && scope.parentElement; depth++) scope = scope.parentElement;
+        const er = el.getBoundingClientRect();
+        const usable = (b) => {
+          if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return false;
+          const r = b.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return false;
+          if (r.bottom < er.top - 8) return false; // above composer = message actions
+          const label = String(b.getAttribute('aria-label') || b.title || '');
+          if (/edit|copy|regenerate|like|dislike|share/i.test(label)) return false;
+          return true;
+        };
         for (const sel of sendSelectors) {
-          const btn = document.querySelector(sel);
-          if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') return btn;
+          for (const btn of scope.querySelectorAll(sel)) if (usable(btn)) return btn;
         }
-        // Geometric fallback: last enabled button inside the composer ancestor
         let node = el;
         for (let depth = 0; depth < 6 && node; depth++) {
           node = node.parentElement;
           if (!node) break;
-          const btns = Array.from(node.querySelectorAll('button')).filter(
-            (b) => !b.disabled && b.getAttribute('aria-disabled') !== 'true' && b.getBoundingClientRect().width > 0
-          );
+          const btns = Array.from(node.querySelectorAll('button, div[role="button"]')).filter(usable);
           if (btns.length) return btns[btns.length - 1];
         }
         return null;
@@ -1548,7 +1565,7 @@ function registerIpc(): void {
         skillsPath: state.settings.skillsPath,
         language: state.settings.language === 'system' ? (resolvedLang() === 'zh' ? 'zh-CN' : 'en-US') : state.settings.language
       };
-      const js = `try{window.__nexbrApplyWebAgentConfig&&window.__nexbrApplyWebAgentConfig(${JSON.stringify(cfg)});}catch(e){}`;
+      const js = `try{window.__nexbrApplyWebAgentConfig&&window.__nexbrApplyWebAgentConfig(${JSON.stringify(cfg)});window.__nexbrResetScan&&window.__nexbrResetScan();}catch(e){}`;
       for (const view of viewPool.values()) {
         if (!view.webContents.isDestroyed()) void view.webContents.executeJavaScript(js).catch(() => undefined);
       }

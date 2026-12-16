@@ -23,7 +23,7 @@ export const DEFAULT_PROVIDERS: ProviderConfig[] = [
     url: 'https://chat.deepseek.com/',
     builtin: true,
     inputSelectors: ['textarea#chat-input', 'textarea', 'div[contenteditable="true"]'],
-    sendSelectors: ['div[role="button"][aria-disabled="false"]', 'button[type="submit"]']
+    sendSelectors: ['div[role="button"].ds-button--primary.ds-button--circle', 'div[role="button"][aria-label*="发送"]', 'div[role="button"][aria-label*="Send"]']
   },
   {
     id: 'gemini',

@@ -133,6 +133,10 @@ ${confirmAnchor}`
       );
     }
   }
+  const sigAnchor = '  let lastHandledMessageSignature = "";';
+  if (out.includes(sigAnchor) && !out.includes('__nexbrResetScan')) {
+    out = out.replace(sigAnchor, sigAnchor + '\n  window.__nexbrResetScan = function () { lastHandledMessageSignature = ""; }; // __nexbrResetScan: settings toggle rescans existing code blocks');
+  }
   const execAnchor = '    executeNexusTool(toolCall.tool, toolCall.args, (res) => {';
   if (out.includes(execAnchor) && !out.includes('__nexusWorkbenchReport')) {
     out = out.replace(
