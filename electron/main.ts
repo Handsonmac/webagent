@@ -34,7 +34,7 @@ export function resolvedLang(): 'zh' | 'en' {
   if (env) return /^zh/i.test(env) ? 'zh' : 'en';
   try { return /^zh/i.test(app.getLocale() || '') ? 'zh' : 'en'; } catch { return 'en'; }
 }
-const MAIN_EN: Record<string, string> = {"主号": "Main", "备用号": "Backup", "未知平台": "Unknown platform", "源槽位不存在": "Source slot does not exist", "没有当前槽位": "No current slot", "提示词注入已关闭，去设置里开启": "Prompt injection is off; enable it in Settings", "真 Chrome 模式下无法注入，请切回内置浏览器": "Cannot inject in real-Chrome mode; switch back to the built-in browser", "协议已在本对话注入，未重复发送": "Protocol already injected in this chat; not sent again", "提示词已发送": "Prompt sent", "发送失败": "Send failed", "WebAgent 已开启": "WebAgent on", "WebAgent 已关闭（刷新网页后完全停用）": "WebAgent off (fully disabled after page reload)", "Nexbr 危险操作待确认": "Nexbr: dangerous action pending", "Nexbr 执行完成": "Nexbr: execution finished", "Nexbr 槽位崩溃": "Nexbr slot crashed", "已拒绝危险操作": "Dangerous action rejected", "确认超时已拒绝": "Confirmation timed out; rejected", "页面无响应": "Page not responding", "页面崩溃，正在自动重载": "Page crashed; auto-reloading", "默认模板": "Default template", "真 Chrome 嵌入失败：{0}": "Real Chrome embed failed: {0}", "未知原因": "unknown error", "账号 {0}": "Account {0}", "槽位": "Slot", "页面连续崩溃 {0} 次，已停止自动重载": "Page crashed {0} times in a row; auto-reload stopped", "{0}: repeated crashes, auto-reload stopped ({1})": "{0}: repeated crashes, auto-reload stopped ({1})", "页面崩溃({0})": "Page crashed ({0})", "加载失败({0} {1})": "Load failed ({0} {1})", "执行完成：{0}（{1}）": "Finished: {0} ({1})", "执行失败：{0}（{1}）": "Failed: {0} ({1})", "未找到输入框": "Input box not found", "填入后校验不到文本": "Text not verified after filling", "已填入但发送未确认（输入框未清空）": "Filled but send not confirmed (input not cleared)", "真 Chrome 已嵌入，Google 登录用这个": "Real Chrome embedded; use it for Google sign-in", "已切回内置浏览器": "Switched back to the built-in browser", "{0} 副本": "{0} copy", "自定义": "Custom", "提示词注入已关闭": "Prompt injection is off", "提示词注入失败（{0}）": "Prompt injection failed ({0})", "危险操作待确认：{0}": "Dangerous action pending: {0}", "已拒绝": "Rejected", "未命名模板": "Untitled template"};
+const MAIN_EN: Record<string, string> = {"真 Chrome 模式下 WebAgent 注入不生效，命令不会执行；点地球切回内置浏览器": "WebAgent injection does not run in real Chrome mode; commands will not execute. Click the globe to switch back to the built-in browser", "主号": "Main", "备用号": "Backup", "未知平台": "Unknown platform", "源槽位不存在": "Source slot does not exist", "没有当前槽位": "No current slot", "提示词注入已关闭，去设置里开启": "Prompt injection is off; enable it in Settings", "真 Chrome 模式下无法注入，请切回内置浏览器": "Cannot inject in real-Chrome mode; switch back to the built-in browser", "协议已在本对话注入，未重复发送": "Protocol already injected in this chat; not sent again", "提示词已发送": "Prompt sent", "发送失败": "Send failed", "WebAgent 已开启": "WebAgent on", "WebAgent 已关闭（刷新网页后完全停用）": "WebAgent off (fully disabled after page reload)", "Nexbr 危险操作待确认": "Nexbr: dangerous action pending", "Nexbr 执行完成": "Nexbr: execution finished", "Nexbr 槽位崩溃": "Nexbr slot crashed", "已拒绝危险操作": "Dangerous action rejected", "确认超时已拒绝": "Confirmation timed out; rejected", "页面无响应": "Page not responding", "页面崩溃，正在自动重载": "Page crashed; auto-reloading", "默认模板": "Default template", "真 Chrome 嵌入失败：{0}": "Real Chrome embed failed: {0}", "未知原因": "unknown error", "账号 {0}": "Account {0}", "槽位": "Slot", "页面连续崩溃 {0} 次，已停止自动重载": "Page crashed {0} times in a row; auto-reload stopped", "{0}: repeated crashes, auto-reload stopped ({1})": "{0}: repeated crashes, auto-reload stopped ({1})", "页面崩溃({0})": "Page crashed ({0})", "加载失败({0} {1})": "Load failed ({0} {1})", "执行完成：{0}（{1}）": "Finished: {0} ({1})", "执行失败：{0}（{1}）": "Failed: {0} ({1})", "未找到输入框": "Input box not found", "填入后校验不到文本": "Text not verified after filling", "已填入但发送未确认（输入框未清空）": "Filled but send not confirmed (input not cleared)", "真 Chrome 已嵌入，Google 登录用这个": "Real Chrome embedded; use it for Google sign-in", "已切回内置浏览器": "Switched back to the built-in browser", "{0} 副本": "{0} copy", "自定义": "Custom", "提示词注入已关闭": "Prompt injection is off", "提示词注入失败（{0}）": "Prompt injection failed ({0})", "危险操作待确认：{0}": "Dangerous action pending: {0}", "已拒绝": "Rejected", "未命名模板": "Untitled template"};
 function mt(zh: string, ...args: unknown[]): string {
   let out = resolvedLang() === 'en' ? (MAIN_EN[zh] ?? zh) : zh;
   let i = 0;
@@ -155,9 +155,21 @@ function updateLatestExecCard(accountId: string | null, tool: string, patchCard:
 let chromeEmbeddedId: string | null = null;
 // Per-slot manual override of the defaultRealBrowser setting (session only).
 const chromeModeOverride = new Map<string, boolean>();
+function isInjectionProvider(accountId: string): boolean {
+  const account = state.accounts.find((a) => a.id === accountId);
+  if (!account || account.providerId === 'gpt') return false; // GPT: MCP + Google login needs real Chrome
+  const provider = providerById(account.providerId);
+  const url = viewPool.get(accountId)?.webContents.getURL() || provider?.url || '';
+  return isWebAgentTarget(account.providerId, url);
+}
 function wantRealChrome(accountId: string): boolean {
   const o = chromeModeOverride.get(accountId);
-  return o !== undefined ? o : Boolean(state.settings.defaultRealBrowser);
+  if (o !== undefined) return o;
+  if (!state.settings.defaultRealBrowser) return false;
+  // Default-real-browser must not swallow injection providers (DeepSeek etc.):
+  // real Chrome has no content.js, so nexus code blocks would never scan/execute.
+  // They stay in the injected webview unless the user manually toggles globe.
+  return !isInjectionProvider(accountId);
 }
 async function attachRealChrome(account: AccountSlot): Promise<boolean> {
   if (!mainWindow || mainWindow.isDestroyed()) return false;
@@ -1317,7 +1329,7 @@ function registerIpc(): void {
     try {
       if (turningOn) {
         const ok = await attachRealChrome(account);
-        if (ok) setExecStatus('idle', mt('真 Chrome 已嵌入，Google 登录用这个'));
+        if (ok) setExecStatus(isInjectionProvider(account.id) ? 'failed' : 'idle', isInjectionProvider(account.id) ? mt('真 Chrome 模式下 WebAgent 注入不生效，命令不会执行；点地球切回内置浏览器') : mt('真 Chrome 已嵌入，Google 登录用这个'));
         else chromeModeOverride.set(account.id, false);
       } else {
         chromeEmbeddedId = null;
